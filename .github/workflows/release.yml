@@ -19,16 +19,18 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Lowercase owner (GHCR requires it)
+        run: echo "OWNER=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_ENV"
       - name: Build & push copilot image
         uses: docker/build-push-action@v6
         with:
           context: .
           push: true
-          tags: ghcr.io/${{ github.repository_owner }}/incident-copilot:latest
+          tags: ghcr.io/${{ env.OWNER }}/incident-copilot:latest
       - name: SBOM (Syft)
         uses: anchore/sbom-action@v0
         with:
-          image: ghcr.io/${{ github.repository_owner }}/incident-copilot:latest
+          image: ghcr.io/${{ env.OWNER }}/incident-copilot:latest
           format: spdx-json
           output-file: sbom.spdx.json
       - uses: actions/upload-artifact@v4

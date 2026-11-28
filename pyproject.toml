@@ -50,6 +50,7 @@ packages = ["src/incident_copilot"]
 line-length = 100
 target-version = "py312"
 src = ["src", "scripts", "tests"]
+extend-exclude = ["evals/results", "evals/fixtures"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]

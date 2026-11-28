@@ -13,7 +13,7 @@ __pycache__/
 
 # Project artifacts
 evals/llm_cache/
-evals/results/*.json
+evals/results/
 *.joblib
 
 # OS / editor
