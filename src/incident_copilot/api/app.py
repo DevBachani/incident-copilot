@@ -8,15 +8,18 @@ deduplicates, creates an incident, and enqueues the diagnosis job.
 
 from __future__ import annotations
 
+import datetime as dt
 from contextlib import asynccontextmanager
 from typing import Any
 
 from fastapi import Body, FastAPI, HTTPException
+from pydantic import BaseModel
 from sqlalchemy import select
 
 from ..db.models import AgentRun, Approval, Incident
 from ..db.session import init_db, session_scope
-from ..worker.tasks import diagnose_incident
+from ..guardrails.actions import is_allowed_approver
+from ..worker.tasks import diagnose_incident, execute_action
 
 _OPEN_STATES = ["open", "diagnosing", "awaiting_approval"]
 
@@ -102,6 +105,41 @@ def get_incident(incident_id: int) -> dict[str, Any]:
                 for a in approvals
             ],
         }
+
+
+class Decision(BaseModel):
+    decision: str  # "approved" | "rejected"
+    approver: str
+
+
+@app.post("/incidents/{incident_id}/approve")
+def decide(incident_id: int, body: Decision) -> dict[str, Any]:
+    """Approve/reject the pending action (also the target of the Slack button)."""
+    if not is_allowed_approver(body.approver):
+        raise HTTPException(403, f"'{body.approver}' is not an allowed approver")
+    if body.decision not in ("approved", "rejected"):
+        raise HTTPException(400, "decision must be 'approved' or 'rejected'")
+
+    with session_scope() as session:
+        approval = session.scalars(
+            select(Approval)
+            .where(Approval.incident_id == incident_id, Approval.decision == "pending")
+            .order_by(Approval.id.desc())
+        ).first()
+        if approval is None:
+            raise HTTPException(404, "no pending approval for this incident")
+        approval.decision = body.decision
+        approval.approver = body.approver
+        approval.decided_at = dt.datetime.now(dt.UTC)
+        approval_id = approval.id
+        if body.decision == "rejected":
+            incident = session.get(Incident, incident_id)
+            if incident is not None:
+                incident.status = "rejected"
+
+    if body.decision == "approved":
+        execute_action.delay(incident_id, approval_id)
+    return {"incident_id": incident_id, "decision": body.decision, "approver": body.approver}
 
 
 @app.get("/healthz")

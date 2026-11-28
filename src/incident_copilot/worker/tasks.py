@@ -10,10 +10,14 @@ import datetime as dt
 from pathlib import Path
 from typing import Any
 
+from sqlalchemy import select
+
 from ..agent.run import diagnose
 from ..agent.tools_registry import run_tool
-from ..db.models import AgentRun, Approval, Evidence, Incident
+from ..db.models import Action, AgentRun, Approval, Evidence, Incident
 from ..db.session import session_scope
+from ..executor import executor
+from ..guardrails.actions import resolve_action
 from ..replay.store import FixtureStore
 from .celery_app import celery_app
 
@@ -73,3 +77,41 @@ def diagnose_incident(incident_id: int) -> dict[str, Any]:
         "root_cause_category": report["root_cause_category"],
         "status": "awaiting_approval",
     }
+
+
+@celery_app.task(name="execute_action")
+def execute_action(incident_id: int, approval_id: int) -> dict[str, Any]:
+    # Resolve the action from the latest report; only runs for an approved record.
+    with session_scope() as session:
+        approval = session.get(Approval, approval_id)
+        if approval is None or approval.decision != "approved":
+            return {"error": "no valid approval"}
+        run = session.scalars(
+            select(AgentRun).where(AgentRun.incident_id == incident_id).order_by(AgentRun.id.desc())
+        ).first()
+        spec = resolve_action((run.report if run else None) or {})
+        action = Action(
+            incident_id=incident_id, approval_id=approval_id, kind=spec["kind"], params=spec
+        )
+        session.add(action)
+        session.flush()
+        action_id = action.id
+        session.get(Incident, incident_id).status = "executing"  # type: ignore[union-attr]
+
+    ok, msg = executor.execute(spec)
+    if ok and spec["kind"] != "escalate":
+        recovered, verify_msg = executor.verify_recovery(spec["service"])
+    else:
+        recovered, verify_msg = (spec["kind"] == "escalate"), msg
+
+    with session_scope() as session:
+        act = session.get(Action, action_id)
+        act.status = "done" if ok else "failed"  # type: ignore[union-attr]
+        act.result = f"{msg} | {verify_msg}"  # type: ignore[union-attr]
+        incident = session.get(Incident, incident_id)
+        if spec["kind"] == "escalate":
+            incident.status = "escalated"  # type: ignore[union-attr]
+        else:
+            incident.status = "resolved" if recovered else "failed"  # type: ignore[union-attr]
+
+    return {"action": spec["kind"], "executed": ok, "recovered": recovered, "detail": verify_msg}

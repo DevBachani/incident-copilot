@@ -49,6 +49,15 @@ class Settings(BaseSettings):
     shop_namespace: str = "shop"
     tool_output_token_cap: int = 1500  # hard cap per tool output (free-tier budget)
 
+    # --- Remediation / approvals (M4) ---
+    approvers: str = "demo-user"  # comma-separated allowed approver ids
+    admin_token: str = "dev-token"  # shop /admin/faults token
+
+    # --- Slack (M4; blank until you create the app) ---
+    slack_bot_token: str | None = None
+    slack_app_token: str | None = None
+    slack_channel: str = "#incidents"
+
 
 @lru_cache
 def get_settings() -> Settings:
