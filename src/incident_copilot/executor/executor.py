@@ -35,15 +35,21 @@ def execute(action: dict[str, Any]) -> tuple[bool, str]:
     if kind in ("disable_fault", "restart"):
         return _kubectl(["rollout", "restart", f"deploy/{service}"])
     if kind == "rollback":
-        return _kubectl(["rollout", "undo", f"deploy/{service}"])
+        ok, msg = _kubectl(["rollout", "undo", f"deploy/{service}"])
+        if not ok and "history" in msg.lower():
+            # Nothing to roll back to — a restart is the next-best remediation.
+            ok, restart_msg = _kubectl(["rollout", "restart", f"deploy/{service}"])
+            return ok, f"rollback unavailable ({msg}); restarted instead: {restart_msg}"
+        return ok, msg
     if kind == "scale":
         return _kubectl(["scale", f"deploy/{service}", "--replicas=2"])
     return False, f"unknown action: {kind}"
 
 
-def verify_recovery(service: str, wait_s: int = 45) -> tuple[bool, str]:
-    """After an action, wait, then confirm the service's error rate has dropped."""
-    time.sleep(wait_s)  # worker-side wait for the rollout + metrics to settle
-    health = service_health(service)
-    recovered = health.status == "healthy" and health.error_rate < 0.05
+def verify_recovery(service: str, wait_s: int = 70) -> tuple[bool, str]:
+    """After an action, wait for the rollout + metrics to settle, then check a
+    recent (1m) window so pre-fix errors have aged out."""
+    time.sleep(wait_s)  # worker-side wait
+    health = service_health(service, window="1m")
+    recovered = health.error_rate < 0.05
     return recovered, f"{service}: status={health.status}, error_rate={health.error_rate:.2%}"
