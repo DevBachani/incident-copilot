@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: incident-copilot-worker
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: incident-copilot-worker }
+  template:
+    metadata:
+      labels: { app: incident-copilot-worker }
+    spec:
+      serviceAccountName: incident-copilot
+      containers:
+        - name: worker
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command:
+            - celery
+            - -A
+            - incident_copilot.worker.celery_app:celery_app
+            - worker
+            - --loglevel=info
+            - --concurrency=1
+          envFrom:
+            - configMapRef: { name: incident-copilot-config }
+            - secretRef: { name: incident-copilot-secrets }
+          resources:
+{{ toYaml .Values.resources | indent 12 }}

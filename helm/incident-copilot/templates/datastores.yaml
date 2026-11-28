@@ -1,0 +1,55 @@
+# Small in-cluster Postgres (pgvector) + Redis. emptyDir storage (demo; use a PVC in prod).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: copilot-postgres
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: copilot-postgres } }
+  template:
+    metadata: { labels: { app: copilot-postgres } }
+    spec:
+      containers:
+        - name: postgres
+          image: pgvector/pgvector:pg16
+          env:
+            - { name: POSTGRES_PASSWORD, value: postgres }
+            - { name: POSTGRES_DB, value: incident_copilot }
+          ports: [{ containerPort: 5432 }]
+          resources:
+            requests: { memory: "128Mi", cpu: "50m" }
+            limits: { memory: "300Mi", cpu: "400m" }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: copilot-postgres
+spec:
+  selector: { app: copilot-postgres }
+  ports: [{ port: 5432, targetPort: 5432 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: copilot-redis
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: copilot-redis } }
+  template:
+    metadata: { labels: { app: copilot-redis } }
+    spec:
+      containers:
+        - name: redis
+          image: redis:7-alpine
+          ports: [{ containerPort: 6379 }]
+          resources:
+            requests: { memory: "32Mi", cpu: "10m" }
+            limits: { memory: "96Mi", cpu: "100m" }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: copilot-redis
+spec:
+  selector: { app: copilot-redis }
+  ports: [{ port: 6379, targetPort: 6379 }]

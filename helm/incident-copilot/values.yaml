@@ -1,0 +1,27 @@
+image:
+  repository: incident-copilot
+  tag: dev
+  pullPolicy: IfNotPresent
+
+# Namespace the mini-shop runs in (the executor acts here; agent reads here).
+shopNamespace: shop
+
+# In-cluster endpoints (chart deploys its own Postgres + Redis).
+env:
+  DATABASE_URL: postgresql://postgres:postgres@copilot-postgres:5432/incident_copilot
+  REDIS_URL: redis://copilot-redis:6379/0
+  PROMETHEUS_URL: http://prometheus.observability:9090
+  JAEGER_URL: http://jaeger.observability:16686
+  SHOP_NAMESPACE: shop
+  APPROVERS: demo-user
+
+# LLM keys — set at deploy time: helm install ... --set secrets.GROQ_API_KEY=...
+# (In real use these come from a sealed/external secret, not values.)
+secrets:
+  GROQ_API_KEY: ""
+  GEMINI_API_KEY: ""
+  OPENROUTER_API_KEY: ""
+
+resources:
+  requests: { memory: "256Mi", cpu: "100m" }
+  limits: { memory: "700Mi", cpu: "700m" }
