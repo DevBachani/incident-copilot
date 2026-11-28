@@ -114,4 +114,29 @@ def execute_action(incident_id: int, approval_id: int) -> dict[str, Any]:
         else:
             incident.status = "resolved" if recovered else "failed"  # type: ignore[union-attr]
 
+    if recovered and spec["kind"] != "escalate":
+        _remember_resolved(incident_id)
     return {"action": spec["kind"], "executed": ok, "recovered": recovered, "detail": verify_msg}
+
+
+def _remember_resolved(incident_id: int) -> None:
+    """Store a resolved incident in memory (guarded — never fails the task)."""
+    try:
+        from ..memory.store import store_incident
+
+        with session_scope() as session:
+            run = session.scalars(
+                select(AgentRun)
+                .where(AgentRun.incident_id == incident_id)
+                .order_by(AgentRun.id.desc())
+            ).first()
+            report = run.report if run else None
+        if report:
+            store_incident(
+                incident_id,
+                report.get("summary", ""),
+                report["root_cause_service"],
+                report["root_cause_category"],
+            )
+    except Exception:  # noqa: BLE001 - memory is best-effort
+        pass

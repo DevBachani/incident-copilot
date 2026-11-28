@@ -4,7 +4,7 @@
 
 .PHONY: install verify-llm fmt lint types test check \
         cluster-up cluster-stop cluster-start cluster-down inject clear \
-        diagnose record eval
+        diagnose record eval seed-memory
 
 install:          ## Install deps into .venv from the lockfile
 	uv sync --locked
@@ -64,3 +64,6 @@ record:           ## Record fixtures for a scenario:  make record S=payment-erro
 
 eval:             ## Replay eval suite:  make eval K=3
 	uv run python evals/run_eval.py --k $(if $(K),$(K),1)
+
+seed-memory:      ## Embed the runbooks into pgvector memory
+	uv run python -c "from incident_copilot.memory.store import ingest_runbooks; print('runbooks embedded:', ingest_runbooks())"

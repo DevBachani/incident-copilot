@@ -51,13 +51,33 @@ def _last(state: State) -> dict[str, Any]:
     return state["messages"][-1]
 
 
-def build_graph(router: LLMRouter, tool_fn: Callable[..., dict[str, Any]] = run_tool):  # type: ignore[no-untyped-def]
+def _memory_hints(alert: dict[str, Any]) -> str:
+    """Retrieve relevant runbooks / past incidents. Guarded: never breaks a run."""
+    try:
+        from ..memory.store import search
+
+        hits = search(f"{alert.get('service', '')} {alert.get('symptom', '')}", k=3)
+    except Exception:  # noqa: BLE001 - memory is an aid, not a dependency
+        return ""
+    if not hits:
+        return ""
+    lines = [f"- [{h['kind']}:{h['source']}] {h['text'][:200]}" for h in hits]
+    return "Relevant runbooks/past incidents (HINTS to verify, not facts):\n" + "\n".join(lines)
+
+
+def build_graph(  # type: ignore[no-untyped-def]
+    router: LLMRouter,
+    tool_fn: Callable[..., dict[str, Any]] = run_tool,
+    use_memory: bool = True,
+):
     def triage(state: State) -> State:
         anomalies = tool_fn("detect_anomalies", {})
         alert = state["alert"]
+        hints = _memory_hints(alert) if use_memory else ""
         user = (
             f"ALERT: {json.dumps(alert)}\n\n"
             f"Anomaly scan (robust z-score): {json.dumps(anomalies)}\n\n"
+            f"{hints}\n\n"
             "Investigate and find the root cause."
         )
         state["messages"] = [
