@@ -18,8 +18,9 @@ from ..llm.router import LLMRouter
 from .schemas import IncidentReport
 from .tools_registry import TOOL_SCHEMAS, run_tool
 
-MAX_TOOL_CALLS = 8
-_TOOL_RESULT_CHARS = 6000  # token cap on each tool result fed back to the model
+MAX_TOOL_CALLS = 5
+_TOOL_RESULT_CHARS = 1500  # cap each tool result; the whole history is resent every call,
+# so this is the biggest lever on total tokens / incident (free-tier TPM budget).
 
 SYSTEM_PROMPT = (
     "You are an on-call SRE agent investigating incidents in a Kubernetes microservice "
