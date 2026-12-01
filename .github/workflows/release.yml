@@ -33,7 +33,7 @@ jobs:
           image: ghcr.io/${{ env.OWNER }}/incident-copilot:latest
           format: spdx-json
           output-file: sbom.spdx.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: sbom
           path: sbom.spdx.json
@@ -45,7 +45,7 @@ jobs:
       - uses: azure/setup-helm@v4
       - run: helm lint helm/incident-copilot shop/helm/mini-shop
       - run: helm package helm/incident-copilot
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: helm-chart
           path: incident-copilot-*.tgz
