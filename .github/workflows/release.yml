@@ -42,7 +42,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: azure/setup-helm@v4
+      - uses: azure/setup-helm@v5
       - run: helm lint helm/incident-copilot shop/helm/mini-shop
       - run: helm package helm/incident-copilot
       - uses: actions/upload-artifact@v4
