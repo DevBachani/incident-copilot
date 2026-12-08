@@ -7,6 +7,8 @@ Two tiers: 'small' (triage/summaries) and 'large' (hypotheses/report).
 
 from __future__ import annotations
 
+import os
+import sys
 import time
 from typing import Any
 
@@ -14,11 +16,22 @@ import litellm
 
 from ..config import get_settings
 
+
+def _dbg(msg: str) -> None:
+    if os.getenv("LLM_DEBUG"):
+        print(f"[llm] {msg}", file=sys.stderr, flush=True)
+
+
 # Wait out a per-minute rate limit on the SAME model before giving up on it.
 # The 45s tier rides out Groq's 60s token-per-minute window, so a run throttles-and-
 # waits (slow) instead of exhausting every provider and crashing. Keeps the run on one
 # model (honest, stable) rather than collapsing to a weak fallback.
 _RATE_LIMIT_WAITS = (8.0, 20.0, 45.0)
+
+# Proactive pacing: after a Groq call, sleep so our sustained token rate stays under
+# Groq's free per-minute cap. Prevents the 429s entirely (vs. reacting after they happen),
+# so runs stay on one model and never exhaust the fallback.
+_GROQ_TPM_BUDGET = 6000.0
 
 
 class LLMError(RuntimeError):
@@ -52,6 +65,7 @@ class LLMRouter:
         last_err: Exception | None = None
         for model in models:
             for attempt in range(len(_RATE_LIMIT_WAITS) + 1):
+                t0 = time.time()
                 try:
                     resp = litellm.completion(model=model, messages=messages, **kwargs)
                 except Exception as exc:  # noqa: BLE001 - litellm raises many provider types
@@ -60,14 +74,25 @@ class LLMRouter:
                         "ratelimit" in type(exc).__name__.lower()
                         or getattr(exc, "status_code", None) == 429
                     )
+                    _dbg(
+                        f"{model} attempt{attempt} {type(exc).__name__} rate={is_rate} "
+                        f"in {time.time() - t0:.1f}s :: {str(exc)[:240]}"
+                    )
                     if is_rate and attempt < len(_RATE_LIMIT_WAITS):
                         time.sleep(_RATE_LIMIT_WAITS[attempt])  # wait out the per-min cap
                         continue
                     break  # not a rate limit (or waits exhausted) — try the next provider
                 self.calls += 1
                 self.last_model = model
+                used = 0
                 usage = getattr(resp, "usage", None)
                 if usage is not None:
-                    self.tokens += getattr(usage, "total_tokens", 0) or 0
+                    used = getattr(usage, "total_tokens", 0) or 0
+                    self.tokens += used
+                # Only the 120b model has the tight per-minute budget; 20b is fast + lenient.
+                pace = used / _GROQ_TPM_BUDGET * 60.0 if ("120b" in model and used) else 0.0
+                _dbg(f"{model} OK tokens={used} call={time.time() - t0:.1f}s pace={pace:.1f}s")
+                if pace:
+                    time.sleep(pace)  # keep sustained rate under Groq's per-minute budget
                 return resp
         raise LLMError(f"all providers failed; last error: {last_err}")

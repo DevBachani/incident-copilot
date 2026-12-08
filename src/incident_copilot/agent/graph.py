@@ -52,6 +52,38 @@ def _last(state: State) -> dict[str, Any]:
     return state["messages"][-1]
 
 
+def _clean_assistant(msg: Any) -> dict[str, Any]:
+    """Minimal OpenAI-format assistant message.
+
+    model_dump() includes provider extras (reasoning_content, function_call, ...) that
+    some Groq models reject with BadRequestError when the history is resent — this keeps
+    only role/content/tool_calls so the history is valid for every provider.
+    """
+    out: dict[str, Any] = {"role": "assistant", "content": msg.content}
+    tool_calls = getattr(msg, "tool_calls", None)
+    if tool_calls:
+        out["tool_calls"] = [
+            {
+                "id": tc.id,
+                "type": "function",
+                "function": {"name": tc.function.name, "arguments": tc.function.arguments},
+            }
+            for tc in tool_calls
+        ]
+    return out
+
+
+def _evidence_text(messages: list[dict[str, Any]]) -> str:
+    """Flatten the investigation (tool results + analysis) into plain text for the report."""
+    parts: list[str] = []
+    for m in messages:
+        if m.get("role") == "tool":
+            parts.append(f"- tool result: {str(m.get('content', ''))[:800]}")
+        elif m.get("role") == "assistant" and m.get("content") and not m.get("tool_calls"):
+            parts.append(f"- analysis: {str(m['content'])[:800]}")
+    return "\n".join(parts) if parts else "(no evidence collected)"
+
+
 def _memory_hints(alert: dict[str, Any]) -> str:
     """Retrieve relevant runbooks / past incidents. Guarded: never breaks a run."""
     try:
@@ -90,8 +122,7 @@ def build_graph(  # type: ignore[no-untyped-def]
     def agent(state: State) -> State:
         # Investigation uses the small model (gpt-oss-20b); the report uses the large one.
         resp = router.complete(state["messages"], tools=TOOL_SCHEMAS, tier="small")
-        msg = resp.choices[0].message
-        state["messages"].append(msg.model_dump())
+        state["messages"].append(_clean_assistant(resp.choices[0].message))
         return state
 
     def tools_node(state: State) -> State:
@@ -117,7 +148,18 @@ def build_graph(  # type: ignore[no-untyped-def]
             "root_cause_service:str, root_cause_category:str}), "
             "recommended_action (str), action_risk (low|medium|high), confidence (0..1)."
         )
-        messages = [*state["messages"], {"role": "user", "content": instruction}]
+        # Fresh, tool-free prompt (no tool_calls history) so the report model can't try to
+        # call a tool — which Groq rejects as "tool choice is none, but model called a tool".
+        messages = [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {
+                "role": "user",
+                "content": (
+                    f"ALERT: {json.dumps(state['alert'])}\n\n"
+                    f"EVIDENCE COLLECTED:\n{_evidence_text(state['messages'])}\n\n{instruction}"
+                ),
+            },
+        ]
         report_obj = _complete_report(router, messages)
         state["report"] = report_obj.model_dump()
         return state
