@@ -15,8 +15,10 @@ import litellm
 from ..config import get_settings
 
 # Wait out a per-minute rate limit on the SAME model before giving up on it.
-# Keeps evals on one model (honest, stable) instead of collapsing to a weak fallback.
-_RATE_LIMIT_WAITS = (8.0, 20.0)
+# The 45s tier rides out Groq's 60s token-per-minute window, so a run throttles-and-
+# waits (slow) instead of exhausting every provider and crashing. Keeps the run on one
+# model (honest, stable) rather than collapsing to a weak fallback.
+_RATE_LIMIT_WAITS = (8.0, 20.0, 45.0)
 
 
 class LLMError(RuntimeError):
