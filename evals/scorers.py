@@ -17,12 +17,24 @@ def score_report(report: dict[str, Any], expected: dict[str, Any]) -> dict[str, 
     top3 = top1 or any(
         _match(h["root_cause_service"], h["root_cause_category"], expected) for h in hyps
     )
+    # Service localization, scored separately from category classification —
+    # the agent is often right on the service even when the category label drifts.
+    exp_svc = expected["root_cause_service"]
+    svc_top1 = report["root_cause_service"] == exp_svc
+    svc_top3 = svc_top1 or any(h["root_cause_service"] == exp_svc for h in hyps)
+
     action_text = report.get("recommended_action", "").lower()
     action_ok = any(
         a in action_text or a.replace("_", " ") in action_text
         for a in expected.get("acceptable_actions", [])
     )
-    return {"top1": top1, "top3": top3, "action": action_ok}
+    return {
+        "top1": top1,
+        "top3": top3,
+        "service_top1": svc_top1,
+        "service_top3": svc_top3,
+        "action": action_ok,
+    }
 
 
 def wilson_interval(successes: int, n: int, z: float = 1.96) -> tuple[float, float, float]:

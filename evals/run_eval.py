@@ -78,6 +78,8 @@ def aggregate(progress: dict[str, list[dict]]) -> dict:
         "scenarios": len(progress),
         "top1": wilson_interval(sum(r["top1"] for r in runs), n),
         "top3": wilson_interval(sum(r["top3"] for r in runs), n),
+        "service_top1": wilson_interval(sum(r.get("service_top1", False) for r in runs), n),
+        "service_top3": wilson_interval(sum(r.get("service_top3", False) for r in runs), n),
         "action_rate": round(sum(r.get("action", False) for r in runs) / n, 3) if n else 0.0,
         "passk_scenarios": f"{passk}/{len(progress)}",
         "median_tokens": round(statistics.median(tokens)) if tokens else None,
@@ -99,8 +101,10 @@ def _markdown(agg: dict, k: int, completed: int, planned: int) -> str:
         f"# Eval results\n\n"
         f"_{agg['scenarios']} scenarios, k={k}, replay mode. Status: {status}._\n\n"
         f"| Metric | Value |\n|---|---|\n"
-        f"| Top-1 accuracy (service+category) | {ci(agg['top1'])} |\n"
-        f"| Top-3 accuracy | {ci(agg['top3'])} |\n"
+        f"| **Service localization** (rank-1) | {ci(agg['service_top1'])} |\n"
+        f"| **Service localization** (top-3) | {ci(agg['service_top3'])} |\n"
+        f"| Top-1 (service + exact category) | {ci(agg['top1'])} |\n"
+        f"| Top-3 (service + exact category) | {ci(agg['top3'])} |\n"
         f"| Action correctness | {agg['action_rate']:.0%} |\n"
         f"| pass^k (correct every run) | {agg['passk_scenarios']} |\n"
         f"| Median tokens / incident | {agg['median_tokens']} |\n"
