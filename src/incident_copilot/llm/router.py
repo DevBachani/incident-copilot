@@ -70,16 +70,28 @@ class LLMRouter:
                     resp = litellm.completion(model=model, messages=messages, **kwargs)
                 except Exception as exc:  # noqa: BLE001 - litellm raises many provider types
                     last_err = exc
-                    is_rate = (
-                        "ratelimit" in type(exc).__name__.lower()
-                        or getattr(exc, "status_code", None) == 429
+                    name = type(exc).__name__.lower()
+                    code = getattr(exc, "status_code", None)
+                    text = str(exc).lower()
+                    is_rate = "ratelimit" in name or code == 429
+                    # Transient server/network blips (Groq 5xx, dropped connections): one
+                    # quick retry usually fixes them. Not Gemini's persistent 503 — that
+                    # only gets the single retry, then we fall through to the next provider.
+                    is_transient = (
+                        code in (500, 502, 503, 504)
+                        or "timeout" in name
+                        or "connection" in text
+                        or "10054" in text
                     )
                     _dbg(
                         f"{model} attempt{attempt} {type(exc).__name__} rate={is_rate} "
-                        f"in {time.time() - t0:.1f}s :: {str(exc)[:240]}"
+                        f"transient={is_transient} in {time.time() - t0:.1f}s :: {str(exc)[:200]}"
                     )
                     if is_rate and attempt < len(_RATE_LIMIT_WAITS):
                         time.sleep(_RATE_LIMIT_WAITS[attempt])  # wait out the per-min cap
+                        continue
+                    if is_transient and attempt == 0:
+                        time.sleep(3.0)  # one quick retry for a blip
                         continue
                     break  # not a rate limit (or waits exhausted) — try the next provider
                 self.calls += 1
