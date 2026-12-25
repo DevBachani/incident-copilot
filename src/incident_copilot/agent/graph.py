@@ -151,7 +151,14 @@ def build_graph(  # type: ignore[no-untyped-def]
         # Fresh, tool-free prompt (no tool_calls history) so the report model can't try to
         # call a tool — which Groq rejects as "tool choice is none, but model called a tool".
         messages = [
-            {"role": "system", "content": SYSTEM_PROMPT},
+            {
+                "role": "system",
+                "content": (
+                    "You are an SRE writing a final incident report from evidence already "
+                    "collected. You have NO tools available — do NOT call any function or tool. "
+                    "Respond with ONLY the requested JSON."
+                ),
+            },
             {
                 "role": "user",
                 "content": (

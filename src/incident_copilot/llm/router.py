@@ -41,10 +41,12 @@ class LLMError(RuntimeError):
 class LLMRouter:
     def __init__(self) -> None:
         s = get_settings()
-        self.small = [s.groq_model, s.gemini_model, s.openrouter_model]
-        # Last resort for the large tier is the small Groq model, so the agent
-        # degrades gracefully when 120b / Gemini / OpenRouter are all exhausted.
-        self.large = [s.groq_model_large, s.gemini_model, s.openrouter_model, s.groq_model]
+        # Gemini is dropped from the chain: its free tier has been persistently down
+        # (503 / 45s timeouts) and only wastes fallback time. Chain: Groq -> OpenRouter.
+        self.small = [s.groq_model, s.openrouter_model]
+        # Large tier ends at the small Groq model so the agent still produces a report
+        # when 120b and OpenRouter are exhausted.
+        self.large = [s.groq_model_large, s.openrouter_model, s.groq_model]
         self.calls = 0
         self.tokens = 0
         self.last_model = ""
