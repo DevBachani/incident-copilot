@@ -1,5 +1,10 @@
 # Evaluation
 
+> **Every score on this page is invalid.** The recordings were made while the wrong faults were
+> active, the test alerts named the faulty service, and injected latency was hidden from the slow
+> service's own metrics. See "Results" in the [README](../README.md). The page is kept until new
+> results replace it.
+
 How good is the agent at naming the root cause? We measure it against injected faults
 with known ground truth, and report the numbers **honestly** — confidence intervals,
 service-vs-category breakdown, and fixture-quality caveats — not a single flattering figure.

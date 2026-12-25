@@ -36,22 +36,24 @@ Example (real run): a payment service is injected with a 30% error rate → Prom
 the agent investigates, reports `payment / application_error` with evidence → a human approves →
 the executor restarts the deployment → error rate drops → **incident resolved**, autonomously.
 
-## Results (honest)
+## Results
 
-Measured against injected faults with known ground truth, in deterministic **replay** mode,
-reported with **Wilson 95% confidence intervals** — see [`docs/eval-results.md`](docs/eval-results.md):
+> **All accuracy scores published here before are invalid. Do not use them.** New recordings and
+> a new evaluation are in progress on this branch.
 
-| Metric (5 scenarios, k=1) | Value |
-|---|---|
-| **Service localization** (rank-1 / top-3) | **40% / 80%** |
-| Top-3 (service + exact category) | 60% |
-| pass^k · fixture-miss | 3/5 · 0.23 |
+Why they are invalid:
 
-The breakdown is the point — the agent **localizes the service** well (80% top-3), while the
-exact **category** drifts (an injected error flag is arguably `config_error` *or*
-`application_error`), and the one clear miss is a hard "find the origin" dependency case.
-Small sample on a free-tier budget, so intervals are wide by design. Honesty about this is
-deliberate — see the full breakdown and the debugging story in `docs/eval-results.md`.
+- **Wrong faults in the recordings.** Two recording jobs overlapped on 2026-12-25 and switched off
+  each other's faults. At the last log line of each of the five recordings, the intended fault was
+  off. In four of them a different fault was on.
+- **The alert gave the answer away.** Every test alert named the faulty service. Repeating that
+  name scores 100%; the agent scored 40%.
+- **Slow services looked fast.** The shop started its latency timer after the injected delay, so
+  only the callers of a slow service looked slow.
+- **The top-3 score was misleading.** With five services, three random guesses contain the right
+  one 60% of the time. That was not stated next to the 80% score.
+
+The first and third problems affect the recorded data, so rescoring the old recordings cannot fix them.
 
 ## What this demonstrates
 
