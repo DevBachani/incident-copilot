@@ -18,19 +18,24 @@ service-vs-category breakdown, and fixture-quality caveats — not a single flat
 - **Statistics**: **Wilson 95% confidence intervals** + **pass^k** (correct on every repeat),
   because a handful of scenarios is a small sample and a point estimate alone is dishonest.
 
-## Current result (5 scenarios, k=1, replay) — preliminary
+## Current result (5 scenarios, k=1, replay)
 
 | Metric | Value |
 |---|---|
 | **Service localization (rank-1)** | **40% (12%-77%)** |
-| **Service localization (top-3)** | **60% (23%-88%)** |
+| **Service localization (top-3)** | **80% (38%-96%)** |
 | Top-1 (service + exact category) | 20% (4%-62%) |
-| Top-3 (service + exact category) | 40% (12%-77%) |
-| Action correctness | 20% |
-| pass^k | 2/5 |
-| Median tokens / incident | ~6,700 |
-| Median time to diagnosis | ~21s |
-| **Mean fixture-miss rate** | **0.53 ⚠️** |
+| Top-3 (service + exact category) | 60% (23%-88%) |
+| Action correctness | 40% |
+| pass^k | 3/5 |
+| Median tokens / incident | ~7,200 |
+| Median time to diagnosis | ~98s |
+| **Mean fixture-miss rate** | **0.23** |
+
+Recorded on clean fixtures (one full live agent run per scenario). `payment-errors`
+scored fully correct (top-1). The one clear miss is `payment-latency`: payment's added
+latency surfaces as a slow *checkout* (checkout calls payment), and the agent blamed the
+symptom service, not the origin — the genuinely hard "find the origin" case.
 
 ### What this says (read honestly)
 
@@ -39,24 +44,20 @@ service-vs-category breakdown, and fixture-quality caveats — not a single flat
   error flag `config_error` where ground truth says `application_error` (both defensible).
   Top-1 demands the exact category, so it penalizes this; the service-localization rows show
   the real signal.
-- **This is a floor, not a ceiling.** The **53% fixture-miss rate** means the agent was
-  diagnosing with roughly half its tool calls returning "no data" on the thinner fixtures.
-  Better fixtures would raise these numbers.
+- **Fixture-miss is down to 23%** (from 53% on an earlier thin-fixture run), after
+  recording a full live agent run per scenario — close enough to trust the numbers, though
+  a touch above the ~10% ideal (the agent sometimes asks for a PromQL query it didn't record).
 
-## Why the fixtures are thin (the free-tier reality)
+## Getting here took real debugging (the free-tier reality)
 
-Recording a clean fixture requires a full live agent run per scenario. On the free LLM tier,
-the **harder scenarios** (latency, bad-data — which trigger longer investigations) repeatedly
-exhausted the per-minute rate limits and crashed mid-run, leaving only *prime* fixtures (a
-standard set of calls, not the agent's specific ones). The easy scenario (`payment-errors`)
-recorded cleanly and scored best. This is the exact constraint the project is architected for
-(replay, provider fallback, a resumable harness) — and it's an honest limitation, not a bug.
-
-Engineering note: diagnosing this took real work. A per-call instrumentation (`LLM_DEBUG=1`)
-revealed the record failures were **not** "out of budget" — the report step confused Groq's
-120B model into calling a tool when none was offered (`BadRequestError`), cascading to a crash.
-Fixing it (clean tool-free report prompt + pacing) cut a run from **54k tokens / 282s / flaky**
-to **~6.7k tokens / ~21s / reliable**.
+Recording a clean fixture requires a full live agent run per scenario, and on the free LLM
+tier those kept crashing. Per-call instrumentation (`LLM_DEBUG=1`) traced it — not "out of
+budget", but a chain of concrete failures: the report step confusing Groq's 120B model into
+calling a tool when none was offered (`BadRequestError`); the always-down Gemini provider
+timing out 45s at a time; and the 20B model occasionally emitting malformed tool-call JSON.
+Fixing each (clean tool-free report prompt + pacing; dropping Gemini; same-model retries for
+model quirks) took a run from **54k tokens / 282s / flaky** to **~7k tokens / reliable, all on
+Groq** — and let all 5 scenarios record cleanly with zero failures.
 
 ## Honest limitations
 

@@ -43,15 +43,15 @@ reported with **Wilson 95% confidence intervals** — see [`docs/eval-results.md
 
 | Metric (5 scenarios, k=1) | Value |
 |---|---|
-| **Service localization** (rank-1 / top-3) | **40% / 60%** |
-| Top-1 (service + exact category) | 20% |
-| Median tokens / incident · time | ~6.7k · ~21s |
+| **Service localization** (rank-1 / top-3) | **40% / 80%** |
+| Top-3 (service + exact category) | 60% |
+| pass^k · fixture-miss | 3/5 · 0.23 |
 
-*Preliminary and reported as a floor:* a 53% fixture-miss rate (the harder scenarios are
-budget-constrained to record cleanly) means the agent was diagnosing with half its tool calls
-returning no data. The breakdown is the point — the agent **localizes the service** well, while
-the exact **category** drifts (an injected error flag is arguably `config_error` *or*
-`application_error`). Honesty about this is deliberate.
+The breakdown is the point — the agent **localizes the service** well (80% top-3), while the
+exact **category** drifts (an injected error flag is arguably `config_error` *or*
+`application_error`), and the one clear miss is a hard "find the origin" dependency case.
+Small sample on a free-tier budget, so intervals are wide by design. Honesty about this is
+deliberate — see the full breakdown and the debugging story in `docs/eval-results.md`.
 
 ## What this demonstrates
 
