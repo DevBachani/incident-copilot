@@ -60,6 +60,8 @@ def create_app(service_name: str) -> FastAPI:
         path = request.url.path
         faultable = path not in _INFRA_PATHS and not path.startswith("/admin")
 
+        # Start before the injected delay, so a slow service shows as slow in its OWN metric.
+        start = time.perf_counter()
         if faultable:
             delay = state.total_delay_s()
             if delay:
@@ -69,7 +71,6 @@ def create_app(service_name: str) -> FastAPI:
                 log.warning("injected error on %s", path)
                 return JSONResponse({"detail": "injected fault"}, status_code=500)
 
-        start = time.perf_counter()
         response = await call_next(request)
         request_latency.labels(service_name, request.method, path).observe(
             time.perf_counter() - start

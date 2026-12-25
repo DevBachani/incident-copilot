@@ -16,12 +16,13 @@ from fastapi import Body, FastAPI, HTTPException
 from pydantic import BaseModel
 from sqlalchemy import select
 
-from ..db.models import AgentRun, Approval, Incident
+from ..db.models import Action, AgentRun, Approval, Incident
 from ..db.session import init_db, session_scope
 from ..guardrails.actions import is_allowed_approver
 from ..worker.tasks import diagnose_incident, execute_action
 
-_OPEN_STATES = ["open", "diagnosing", "awaiting_approval"]
+# needs_human is open: the repair was not verified, so the incident is not over.
+_OPEN_STATES = ["open", "diagnosing", "awaiting_approval", "needs_human"]
 
 
 @asynccontextmanager
@@ -68,14 +69,19 @@ def receive_alert(payload: dict[str, Any] = Body(...)) -> dict[str, Any]:
 
 
 @app.get("/incidents")
-def list_incidents(limit: int = 20) -> list[dict[str, Any]]:
+def list_incidents(limit: int = 20, status: str | None = None) -> list[dict[str, Any]]:
+    """`?status=needs_human` lists the incidents that are waiting for a person."""
     with session_scope() as session:
-        rows = session.scalars(select(Incident).order_by(Incident.id.desc()).limit(limit)).all()
+        query = select(Incident).order_by(Incident.id.desc()).limit(limit)
+        if status is not None:
+            query = query.where(Incident.status == status)
+        rows = session.scalars(query).all()
         return [
             {
                 "id": r.id,
                 "service": r.alert_service,
                 "status": r.status,
+                "needs_human": r.status == "needs_human",
                 "created_at": str(r.created_at),
             }
             for r in rows
@@ -94,11 +100,14 @@ def get_incident(incident_id: int) -> dict[str, Any]:
         approvals = session.scalars(
             select(Approval).where(Approval.incident_id == incident_id)
         ).all()
+        actions = session.scalars(select(Action).where(Action.incident_id == incident_id)).all()
         return {
             "id": incident.id,
             "service": incident.alert_service,
             "symptom": incident.symptom,
             "status": incident.status,
+            "needs_human": incident.status == "needs_human",
+            "actions": [{"kind": a.kind, "status": a.status, "result": a.result} for a in actions],
             "report": run.report if run else None,
             "approvals": [
                 {"id": a.id, "action": a.action, "risk": a.risk, "decision": a.decision}

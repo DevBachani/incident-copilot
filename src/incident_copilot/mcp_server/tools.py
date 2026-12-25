@@ -20,6 +20,7 @@ from .schemas import (
     K8sEvents,
     MetricSummary,
     PodLog,
+    RecentTraffic,
     ServiceHealth,
 )
 
@@ -59,6 +60,24 @@ def service_health(service: str, window: str = "5m") -> ServiceHealth:
         status=status,
         note=note,
     )
+
+
+def recent_traffic(service: str, window: str = "1m") -> RecentTraffic:
+    """User requests only: health probes and metric scrapes must not pass for real traffic.
+
+    None means "no data", which callers must not treat as healthy.
+    """
+    pc = PrometheusClient()
+    user = f'service="{service}",path!~"/healthz|/metrics|/admin.*"'
+    total = pc.scalar(f"sum(increase(shop_http_requests_total{{{user}}}[{window}]))")
+    errors = pc.scalar(f'sum(increase(shop_http_requests_total{{{user},status=~"5.."}}[{window}]))')
+    p95 = pc.scalar(
+        "histogram_quantile(0.95, sum by (le)"
+        f"(rate(shop_http_request_duration_seconds_bucket{{{user}}}[{window}])))"
+    )
+    # A service that never failed has no 5xx series, so "absent" is 0 only if there was traffic.
+    error_rate = (errors or 0.0) / total if total else None
+    return RecentTraffic(requests=total, error_rate=error_rate, p95_latency_s=p95)
 
 
 def query_metrics(promql: str, window_minutes: int = 15) -> MetricSummary:

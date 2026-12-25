@@ -7,6 +7,7 @@ replay mode (no cluster) — so the full queue pipeline is demoable offline.
 from __future__ import annotations
 
 import datetime as dt
+import logging
 from pathlib import Path
 from typing import Any
 
@@ -21,7 +22,9 @@ from ..guardrails.actions import resolve_action
 from ..replay.store import FixtureStore
 from .celery_app import celery_app
 
-_TERMINAL_OR_DONE = {"diagnosing", "awaiting_approval", "executing", "resolved"}
+log = logging.getLogger(__name__)
+
+_TERMINAL_OR_DONE = {"diagnosing", "awaiting_approval", "executing", "resolved", "needs_human"}
 
 
 @celery_app.task(name="diagnose_incident")
@@ -96,11 +99,15 @@ def execute_action(incident_id: int, approval_id: int) -> dict[str, Any]:
         session.add(action)
         session.flush()
         action_id = action.id
-        session.get(Incident, incident_id).status = "executing"  # type: ignore[union-attr]
+        incident = session.get(Incident, incident_id)
+        assert incident is not None  # the approval row has a foreign key to it
+        incident.status = "executing"
+        alerted_service = incident.alert_service
+        signals = executor.signals_for_alert(incident.symptom, incident.dedup_key)
 
     ok, msg = executor.execute(spec)
     if ok and spec["kind"] != "escalate":
-        recovered, verify_msg = executor.verify_recovery(spec["service"])
+        recovered, verify_msg = executor.verify_recovery(alerted_service, spec["service"], signals)
     else:
         recovered, verify_msg = (spec["kind"] == "escalate"), msg
 
@@ -112,7 +119,10 @@ def execute_action(incident_id: int, approval_id: int) -> dict[str, Any]:
         if spec["kind"] == "escalate":
             incident.status = "escalated"  # type: ignore[union-attr]
         else:
-            incident.status = "resolved" if recovered else "failed"  # type: ignore[union-attr]
+            # Not verified = still open, and listed for a person (GET /incidents?status=needs_human)
+            incident.status = "resolved" if recovered else "needs_human"  # type: ignore[union-attr]
+            if not recovered:
+                log.warning("incident %s needs a human: %s | %s", incident_id, msg, verify_msg)
 
     if recovered and spec["kind"] != "escalate":
         _remember_resolved(incident_id)
