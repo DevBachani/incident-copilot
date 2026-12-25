@@ -85,15 +85,19 @@ class LLMRouter:
                         or "connection" in text
                         or "10054" in text
                     )
+                    # Model output quirks (bad tool-call JSON, hallucinated tool call) —
+                    # a retry on the same model usually produces a valid response.
+                    is_tool_fail = "tool_use_failed" in text or "called a tool" in text
                     _dbg(
                         f"{model} attempt{attempt} {type(exc).__name__} rate={is_rate} "
-                        f"transient={is_transient} in {time.time() - t0:.1f}s :: {str(exc)[:200]}"
+                        f"transient={is_transient} toolfail={is_tool_fail} "
+                        f"in {time.time() - t0:.1f}s :: {str(exc)[:180]}"
                     )
                     if is_rate and attempt < len(_RATE_LIMIT_WAITS):
                         time.sleep(_RATE_LIMIT_WAITS[attempt])  # wait out the per-min cap
                         continue
-                    if is_transient and attempt == 0:
-                        time.sleep(3.0)  # one quick retry for a blip
+                    if (is_transient or is_tool_fail) and attempt == 0:
+                        time.sleep(2.0)  # one quick retry for a blip / model quirk
                         continue
                     break  # not a rate limit (or waits exhausted) — try the next provider
                 self.calls += 1
