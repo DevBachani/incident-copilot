@@ -88,7 +88,7 @@ def _alert_text(alert: dict[str, Any]) -> str:
     """Search text for memory: one {service, symptom} alert, or a list under "alerts"."""
     alerts = alert.get("alerts", [alert])
     text = "; ".join(f"{a.get('service', '')} {a.get('symptom', '')}".strip() for a in alerts)
-    return text or "no alert fired, routine check"
+    return text or "no alert fired"
 
 
 def _memory_hints(alert: dict[str, Any]) -> str:

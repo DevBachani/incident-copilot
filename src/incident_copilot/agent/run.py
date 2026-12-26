@@ -19,8 +19,10 @@ from .graph import build_graph
 from .tools_registry import run_tool
 
 
-def diagnose(alert: dict[str, Any], tool_fn: Any = run_tool) -> dict[str, Any]:
-    router = LLMRouter()
+def diagnose(
+    alert: dict[str, Any], tool_fn: Any = run_tool, router: LLMRouter | None = None
+) -> dict[str, Any]:
+    router = router or LLMRouter()
     app = build_graph(router, tool_fn=tool_fn)
     start = time.time()
     final = app.invoke(
@@ -35,6 +37,7 @@ def diagnose(alert: dict[str, Any], tool_fn: Any = run_tool) -> dict[str, Any]:
             "tokens": router.tokens,
             "model": router.last_model,
             "calls_by_model": router.calls_by_model,
+            "retries": router.retries,
             "seconds": round(time.time() - start, 1),
         },
     }

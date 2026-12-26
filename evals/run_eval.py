@@ -3,13 +3,13 @@
     uv run python evals/run_eval.py --k 3          # resume or start
     uv run python evals/run_eval.py --k 3 --fresh  # ignore prior progress
 
-Robust by design:
-- Each successful run is checkpointed to evals/results/progress.json immediately, so an
-  interruption loses at most the in-flight run.
-- A wrong answer is a scored miss (persisted). A hard failure (LLM budget / transient)
-  is NOT persisted and NOT counted as a miss — the harness pauses and saves; re-running
-  resumes from exactly where it stopped.
-- An attempt that failed is written to evals/results/failures.jsonl, so retries are visible.
+- ONE pinned model for every call, and no fallback. Rate limits are waited out.
+- Each run is checkpointed immediately, so an interruption loses at most the current run, and
+  running the script again continues where it stopped.
+- A run that still fails after the retries (no answer, or no valid report) is kept, reported as
+  failed, and scored as wrong. It is never dropped or silently repeated.
+- Only two things pause the evaluation without counting a run: the provider's per-DAY limit,
+  and a fault in the test setup itself (for example Docker or the database).
 - Every run starts with the same clean memory (guides only) in a separate database, and
   nothing can be saved to it (memory/evaluation.py).
 
@@ -26,14 +26,19 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import yaml
+from pydantic import ValidationError
 from scorers import score_report, wilson_interval
 
 from incident_copilot.agent.run import diagnose
+from incident_copilot.llm.router import DailyLimitError, LLMError, LLMRouter
 from incident_copilot.memory.evaluation import EvaluationMemory
 from incident_copilot.replay.store import SERVICES, FixtureStore, ToolFn, recorded_ids
 
 RESULTS = Path("evals/results")
-PROGRESS = RESULTS / "progress.json"
+REPORTS = Path("evals/reports")
+VERSION = "v2"  # v1 = evals/reports/v1.json (small + large model, with a fallback model)
+PINNED_MODEL = "groq/openai/gpt-oss-120b"
+PROGRESS = RESULTS / f"progress-{VERSION}.json"
 FAILURES = RESULTS / "failures.jsonl"
 RANDOM_TOP1 = 1 / len(SERVICES)
 RANDOM_TOP3 = 3 / len(SERVICES)
@@ -59,24 +64,32 @@ def _save_progress(progress: dict[str, list[dict]]) -> None:
 
 
 def _one_run(store: FixtureStore, tool_fn: ToolFn, memory: EvaluationMemory) -> dict:
-    """Run the agent once in replay. Raises on a hard failure so the caller can pause."""
+    """Run the agent once in replay. Raises only for a daily limit or a broken test setup."""
     store.calls = store.misses = 0
     memory.reset()
-    out = diagnose(store.alert_input(), tool_fn=tool_fn)  # may raise (budget)
+    router = LLMRouter(pinned_model=PINNED_MODEL)
+    result: dict = {"recorded_at": store.investigated_at, "failed": False}
+    try:
+        out = diagnose(store.alert_input(), tool_fn=tool_fn, router=router)
+        result |= score_report(out["report"], _expected(store.scenario_id))
+        result |= {"report": out["report"], "seconds": out["stats"]["seconds"]}
+    except DailyLimitError:
+        raise
+    except (LLMError, ValidationError) as exc:  # no usable answer: a failed run, scored as wrong
+        _log_failure(store.scenario_id, exc)
+        keys = ("top1", "top3", "service_top1", "service_top3", "action")
+        result |= {"failed": True, "error": f"{type(exc).__name__}: {str(exc)[:300]}"}
+        result |= dict.fromkeys(keys, False)
     memory.assert_unchanged()
-    scored = score_report(out["report"], _expected(store.scenario_id))
-    scored.update(
-        miss_rate=round(store.miss_rate, 3),
-        tool_replies=store.calls,
-        tool_misses=store.misses,
-        tokens=out["stats"]["tokens"],
-        seconds=out["stats"]["seconds"],
-        model=out["stats"]["model"],
-        calls_by_model=out["stats"]["calls_by_model"],
-        recorded_at=store.investigated_at,
-        report=out["report"],
-    )
-    return scored
+    return result | {
+        "miss_rate": round(store.miss_rate, 3),
+        "tool_replies": store.calls,
+        "tool_misses": store.misses,
+        "tokens": router.tokens,
+        "model": PINNED_MODEL,
+        "calls_by_model": router.calls_by_model,
+        "retries": router.retries,
+    }
 
 
 def _log_failure(scenario_id: str, exc: Exception) -> None:
@@ -99,6 +112,7 @@ def aggregate(progress: dict[str, list[dict]]) -> dict:
     return {
         "runs": n,
         "scenarios": len(progress),
+        "failed_runs": sum(r.get("failed", False) for r in runs),
         "top1": wilson_interval(sum(r["top1"] for r in runs), n),
         "top3": wilson_interval(sum(r["top3"] for r in runs), n),
         "service_top1": wilson_interval(sum(r.get("service_top1", False) for r in runs), n),
@@ -132,6 +146,7 @@ def _markdown(agg: dict, k: int, completed: int, planned: int) -> str:
         f"| Top 3: correct service + fault type | {ci(agg['top3'])} | - |\n"
         f"| Action correctness | {agg['action_rate']:.0%} | - |\n"
         f"| pass^k (service + type in top 3, every run) | {agg['passk_scenarios']} | - |\n"
+        f"| Failed runs (scored as wrong) | {agg['failed_runs']}/{agg['runs']} | |\n"
         f"| Median tokens / incident | {agg['median_tokens']} | |\n"
         f"| Median time to diagnosis | {agg['median_seconds']}s | |\n"
         f"| Tool calls without recorded data | {agg['tool_misses']}/{agg['tool_replies']} | |\n\n"
@@ -175,10 +190,15 @@ def main() -> None:
                     break
                 runs.append(result)
                 _save_progress(progress)  # checkpoint after EVERY run
-                rep = result["report"]
+                rep = result.get("report")
+                answer = (
+                    f"{rep['root_cause_service']}/{rep['root_cause_category']}"
+                    if rep
+                    else f"FAILED {result['error'][:120]}"
+                )
                 print(
-                    f"[ok] {sid} {len(runs)}/{args.k}: "
-                    f"{rep['root_cause_service']}/{rep['root_cause_category']} "
+                    f"[{'ok' if rep else 'failed'}] {sid} {len(runs)}/{args.k}: {answer} "
+                    f"retries={result['retries']} "
                     f"service={result['service_top1']} service+type={result['top1']} "
                     f"misses={result['tool_misses']}/{result['tool_replies']}",
                     flush=True,
@@ -203,6 +223,11 @@ def main() -> None:
     if paused:
         print(f"PAUSED at {completed}/{planned} runs — re-run `make eval K={args.k}` to resume.")
     elif completed >= planned:
+        REPORTS.mkdir(parents=True, exist_ok=True)
+        saved = {"model": PINNED_MODEL, "aggregate": agg, "runs": progress}
+        (REPORTS / f"{VERSION}.json").write_text(
+            json.dumps(saved, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n"
+        )
         print(f"COMPLETE: {completed}/{planned} runs.")
 
 

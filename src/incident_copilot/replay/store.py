@@ -84,7 +84,7 @@ class FixtureStore:
         alerts = self.alerts()
         if alerts:
             return {"alerts": alerts}
-        return {"alerts": [], "note": "No Prometheus alert fired. This is a routine check."}
+        return {"alerts": [], "note": "No Prometheus alert has fired."}
 
     @contextmanager
     def serving(self) -> Iterator[ToolFn]:
