@@ -22,6 +22,7 @@ import subprocess
 import sys
 import time
 from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
@@ -162,9 +163,9 @@ class ShopControl:
                 url = f"{url or self._open(service)}/admin/faults"
                 headers = {"x-admin-token": ADMIN_TOKEN}
                 if update is None:
-                    resp = httpx.get(url, headers=headers, timeout=6)
+                    resp = httpx.get(url, headers=headers, timeout=4)
                 else:
-                    resp = httpx.post(url, headers=headers, json=update, timeout=6)
+                    resp = httpx.post(url, headers=headers, json=update, timeout=4)
                 resp.raise_for_status()
                 state: dict[str, Any] = resp.json()
                 return state
@@ -177,11 +178,12 @@ class ShopControl:
     def active(self) -> dict[str, Any] | None:
         """Every fault that is on, in every service. None if any service did not answer."""
         found: dict[str, Any] = {}
-        for service in SERVICES:
-            try:
-                state = self.call(service)
-            except (httpx.HTTPError, RuntimeError):
-                return None
+        try:  # all services at once, so one slow answer does not delay the whole check
+            with ThreadPoolExecutor(len(SERVICES)) as pool:
+                states = list(pool.map(self.call, SERVICES))
+        except (httpx.HTTPError, RuntimeError):
+            return None
+        for service, state in zip(SERVICES, states, strict=True):
             found |= {f"{service}.{k}": v for k, v in state.items() if v != OFF[k]}
         return found
 
