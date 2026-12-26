@@ -4,7 +4,7 @@
 
 .PHONY: install verify-llm fmt lint types test check \
         cluster-up cluster-stop cluster-start cluster-down inject clear \
-        diagnose record eval seed-memory
+        diagnose record eval baseline check-recordings seed-memory
 
 install:          ## Install deps into .venv from the lockfile
 	uv sync --locked
@@ -59,11 +59,17 @@ clear:            ## Clear a fault scenario:   make clear S=payment-errors-01
 diagnose:         ## Run the agent live:  make diagnose SVC=payment
 	uv run python -m incident_copilot.agent.run --service $(SVC)
 
-record:           ## Record fixtures for a scenario:  make record S=payment-errors-01
-	uv run python -m incident_copilot.agent.run --scenario $(S) --mode record
+record:           ## Record one fault (~21 min):  make record S=payment-errors-01
+	uv run python evals/record.py $(S)
 
 eval:             ## Replay eval suite:  make eval K=3
 	uv run python evals/run_eval.py --k $(if $(K),$(K),1)
+
+baseline:         ## Compare the agent with methods that use no AI
+	uv run python evals/run_baseline.py
+
+check-recordings: ## Show the fault-state check for every recording
+	uv run python evals/check_recordings.py
 
 seed-memory:      ## Embed the runbooks into pgvector memory
 	uv run python -c "from incident_copilot.memory.store import ingest_runbooks; print('runbooks embedded:', ingest_runbooks())"

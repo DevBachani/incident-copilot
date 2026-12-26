@@ -7,4 +7,3 @@ image/config just before the incident.
 **Likely causes:** a regression shipped in the latest version.
 **Safe fix:** roll back to the previous known-good revision (`rollout undo`). This is the correct
 fix when the timeline points at a recent deploy.
-**Category:** bad_deploy

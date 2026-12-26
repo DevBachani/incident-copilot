@@ -68,10 +68,12 @@ def create_app(service_name: str) -> FastAPI:
                 await asyncio.sleep(delay)
             if state.error_rate and random.random() < state.error_rate:
                 requests_total.labels(service_name, request.method, path, "500").inc()
-                log.warning("injected error on %s", path)
-                return JSONResponse({"detail": "injected fault"}, status_code=500)
+                log.error("unhandled error in %s %s", request.method, path)
+                return JSONResponse({"detail": "Internal Server Error"}, status_code=500)
 
         response = await call_next(request)
+        if path.startswith("/admin"):
+            return response  # keep the test controls out of the metrics
         request_latency.labels(service_name, request.method, path).observe(
             time.perf_counter() - start
         )

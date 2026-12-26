@@ -8,13 +8,11 @@ from __future__ import annotations
 
 import datetime as dt
 import logging
-from pathlib import Path
 from typing import Any
 
 from sqlalchemy import select
 
 from ..agent.run import diagnose
-from ..agent.tools_registry import run_tool
 from ..db.models import Action, AgentRun, Approval, Evidence, Incident
 from ..db.session import session_scope
 from ..executor import executor
@@ -41,12 +39,13 @@ def diagnose_incident(incident_id: int) -> dict[str, Any]:
         incident.status = "diagnosing"
 
     # Phase 2: run the agent (outside the DB transaction). Replay if fixtures exist.
-    tool_fn = run_tool
-    if scenario_id and Path(f"evals/fixtures/{scenario_id}.json").exists():
-        store = FixtureStore(scenario_id)
+    store = FixtureStore(scenario_id) if scenario_id else None
+    if store is not None and store.exists():
         store.load()
-        tool_fn = store.replay
-    out = diagnose(alert, tool_fn=tool_fn)
+        with store.serving() as tool_fn:
+            out = diagnose(store.alert_input(), tool_fn=tool_fn)
+    else:
+        out = diagnose(alert)
     report, stats = out["report"], out["stats"]
 
     # Phase 3: persist run + report + a pending approval for the recommended action

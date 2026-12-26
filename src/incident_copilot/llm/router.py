@@ -1,6 +1,6 @@
 """LiteLLM router with ordered provider fallback and simple budget tracking.
 
-Order: Groq (primary) -> Gemini -> OpenRouter. On a rate-limit or provider error
+Order: Groq (primary) -> OpenRouter. On a rate-limit or provider error
 we fall through to the next provider, so a single free-tier cap never stops a run.
 Two tiers: 'small' (triage/summaries) and 'large' (hypotheses/report).
 """
@@ -50,6 +50,7 @@ class LLMRouter:
         self.calls = 0
         self.tokens = 0
         self.last_model = ""
+        self.calls_by_model: dict[str, int] = {}
 
     def complete(
         self,
@@ -102,6 +103,7 @@ class LLMRouter:
                     break  # not a rate limit (or waits exhausted) — try the next provider
                 self.calls += 1
                 self.last_model = model
+                self.calls_by_model[model] = self.calls_by_model.get(model, 0) + 1
                 used = 0
                 usage = getattr(resp, "usage", None)
                 if usage is not None:

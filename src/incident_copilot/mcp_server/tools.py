@@ -144,7 +144,10 @@ def pod_logs(service: str, previous: bool = False, tail_lines: int = 40) -> PodL
     """Recent stdout/stderr for a service's pod (set previous=True for a crashed container)."""
     ns = get_settings().shop_namespace
     tail_lines = min(tail_lines, 100)  # token cap
-    pod, lines = k8s.read_pod_logs(ns, service, previous=previous, tail_lines=tail_lines)
+    # Requests to the shop's test controls would reveal the test, so they are never returned.
+    # Read extra lines first, so that removing them still leaves a full tail.
+    pod, raw = k8s.read_pod_logs(ns, service, previous=previous, tail_lines=tail_lines * 3)
+    lines = [line for line in raw if "/admin/" not in line][-tail_lines:]
     truncated = len(lines) >= tail_lines
     return PodLog(service=service, pod=pod, previous=previous, lines=lines, truncated=truncated)
 

@@ -123,7 +123,7 @@ class Decision(BaseModel):
 
 @app.post("/incidents/{incident_id}/approve")
 def decide(incident_id: int, body: Decision) -> dict[str, Any]:
-    """Approve/reject the pending action (also the target of the Slack button)."""
+    """Approve/reject the pending action."""
     if not is_allowed_approver(body.approver):
         raise HTTPException(403, f"'{body.approver}' is not an allowed approver")
     if body.decision not in ("approved", "rejected"):

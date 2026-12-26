@@ -9,8 +9,12 @@ Robust by design:
 - A wrong answer is a scored miss (persisted). A hard failure (LLM budget / transient)
   is NOT persisted and NOT counted as a miss — the harness pauses and saves; re-running
   resumes from exactly where it stopped.
-Reports top-1/top-3 accuracy with Wilson 95% CIs, pass^k, fixture-miss rate, token/latency
-medians, and how many runs completed vs. planned.
+- An attempt that failed is written to evals/results/failures.jsonl, so retries are visible.
+- Every run starts with the same clean memory (guides only) in a separate database, and
+  nothing can be saved to it (memory/evaluation.py).
+
+The report leads with first-answer accuracy. Top-3 is always shown next to the score of a
+random guess, because three of five services are right 60% of the time by chance.
 """
 
 from __future__ import annotations
@@ -24,12 +28,15 @@ from pathlib import Path
 import yaml
 from scorers import score_report, wilson_interval
 
-from incident_copilot.agent.run import alert_for_scenario, diagnose
-from incident_copilot.replay.store import FixtureStore
+from incident_copilot.agent.run import diagnose
+from incident_copilot.memory.evaluation import EvaluationMemory
+from incident_copilot.replay.store import SERVICES, FixtureStore, ToolFn, recorded_ids
 
-FIXTURES = Path("evals/fixtures")
 RESULTS = Path("evals/results")
 PROGRESS = RESULTS / "progress.json"
+FAILURES = RESULTS / "failures.jsonl"
+RANDOM_TOP1 = 1 / len(SERVICES)
+RANDOM_TOP3 = 3 / len(SERVICES)
 
 
 def _expected(scenario_id: str) -> dict:
@@ -51,19 +58,35 @@ def _save_progress(progress: dict[str, list[dict]]) -> None:
     PROGRESS.write_text(json.dumps(progress, indent=2), encoding="utf-8")
 
 
-def _one_run(scenario_id: str) -> dict:
+def _one_run(store: FixtureStore, tool_fn: ToolFn, memory: EvaluationMemory) -> dict:
     """Run the agent once in replay. Raises on a hard failure so the caller can pause."""
-    store = FixtureStore(scenario_id)
-    store.load()
-    out = diagnose(alert_for_scenario(scenario_id), tool_fn=store.replay)  # may raise (budget)
-    scored = score_report(out["report"], _expected(scenario_id))
+    store.calls = store.misses = 0
+    memory.reset()
+    out = diagnose(store.alert_input(), tool_fn=tool_fn)  # may raise (budget)
+    memory.assert_unchanged()
+    scored = score_report(out["report"], _expected(store.scenario_id))
     scored.update(
         miss_rate=round(store.miss_rate, 3),
+        tool_replies=store.calls,
+        tool_misses=store.misses,
         tokens=out["stats"]["tokens"],
         seconds=out["stats"]["seconds"],
         model=out["stats"]["model"],
+        calls_by_model=out["stats"]["calls_by_model"],
+        recorded_at=store.investigated_at,
+        report=out["report"],
     )
     return scored
+
+
+def _log_failure(scenario_id: str, exc: Exception) -> None:
+    entry = {
+        "ts": datetime.now(UTC).isoformat(timespec="seconds"),
+        "scenario_id": scenario_id,
+        "error": f"{type(exc).__name__}: {str(exc)[:300]}",
+    }
+    with FAILURES.open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps(entry) + "\n")
 
 
 def aggregate(progress: dict[str, list[dict]]) -> dict:
@@ -85,6 +108,8 @@ def aggregate(progress: dict[str, list[dict]]) -> dict:
         "median_tokens": round(statistics.median(tokens)) if tokens else None,
         "median_seconds": round(statistics.median(secs), 1) if secs else None,
         "mean_fixture_miss_rate": round(statistics.mean(misses), 3) if misses else None,
+        "tool_misses": sum(r.get("tool_misses", 0) for r in runs),
+        "tool_replies": sum(r.get("tool_replies", 0) for r in runs),
     }
 
 
@@ -100,18 +125,19 @@ def _markdown(agg: dict, k: int, completed: int, planned: int) -> str:
     return (
         f"# Eval results\n\n"
         f"_{agg['scenarios']} scenarios, k={k}, replay mode. Status: {status}._\n\n"
-        f"| Metric | Value |\n|---|---|\n"
-        f"| **Service localization** (rank-1) | {ci(agg['service_top1'])} |\n"
-        f"| **Service localization** (top-3) | {ci(agg['service_top3'])} |\n"
-        f"| Top-1 (service + exact category) | {ci(agg['top1'])} |\n"
-        f"| Top-3 (service + exact category) | {ci(agg['top3'])} |\n"
-        f"| Action correctness | {agg['action_rate']:.0%} |\n"
-        f"| pass^k (correct every run) | {agg['passk_scenarios']} |\n"
-        f"| Median tokens / incident | {agg['median_tokens']} |\n"
-        f"| Median time to diagnosis | {agg['median_seconds']}s |\n"
-        f"| Mean fixture-miss rate | {agg['mean_fixture_miss_rate']} |\n\n"
-        f"_Small sample on a free-tier budget: intervals are wide by design. Top-1 requires the"
-        f" exact category; the service is often right when the category drifts._\n"
+        f"| Metric | Agent | Random guess |\n|---|---|---|\n"
+        f"| **First answer: correct service** | {ci(agg['service_top1'])} | {RANDOM_TOP1:.0%} |\n"
+        f"| **First answer: correct service + fault type** | {ci(agg['top1'])} | - |\n"
+        f"| Top 3: correct service | {ci(agg['service_top3'])} | {RANDOM_TOP3:.0%} |\n"
+        f"| Top 3: correct service + fault type | {ci(agg['top3'])} | - |\n"
+        f"| Action correctness | {agg['action_rate']:.0%} | - |\n"
+        f"| pass^k (service + type in top 3, every run) | {agg['passk_scenarios']} | - |\n"
+        f"| Median tokens / incident | {agg['median_tokens']} | |\n"
+        f"| Median time to diagnosis | {agg['median_seconds']}s | |\n"
+        f"| Tool calls without recorded data | {agg['tool_misses']}/{agg['tool_replies']} | |\n\n"
+        f"_Intervals are Wilson 95%. They treat every run as independent, but runs of the same"
+        f" recording are not, so the real uncertainty is larger: there are only"
+        f" {agg['scenarios']} different faults._\n"
     )
 
 
@@ -121,27 +147,46 @@ def main() -> None:
     parser.add_argument("--fresh", action="store_true", help="ignore prior progress")
     args = parser.parse_args()
 
-    scenario_ids = sorted(p.stem for p in FIXTURES.glob("*.json"))
+    scenario_ids = recorded_ids()
     if not scenario_ids:
-        raise SystemExit("no fixtures found — record some first")
+        raise SystemExit("no recordings found — make some with evals/record.py")
 
+    RESULTS.mkdir(parents=True, exist_ok=True)
     progress = {} if args.fresh else _load_progress()
     paused = False
+    memory = EvaluationMemory()
+    memory.open()
     for sid in scenario_ids:
-        runs = progress.setdefault(sid, [])
-        while len(runs) < args.k:
-            try:
-                result = _one_run(sid)
-            except Exception as exc:  # noqa: BLE001 - pause + save; re-run resumes here
-                print(f"[pause] {sid}: {type(exc).__name__}: {str(exc)[:90]}")
-                _save_progress(progress)
-                paused = True
-                break
-            runs.append(result)
-            _save_progress(progress)  # checkpoint after EVERY run
-            print(f"[ok] {sid} {len(runs)}/{args.k}: top1={result['top1']} top3={result['top3']}")
+        store = FixtureStore(sid)
+        store.load()
+        # Runs made on an older recording of this fault do not count.
+        runs = [r for r in progress.get(sid, []) if r.get("recorded_at") == store.investigated_at]
+        progress[sid] = runs
+        if len(runs) >= args.k:
+            continue
+        with store.serving() as tool_fn:
+            while len(runs) < args.k:
+                try:
+                    result = _one_run(store, tool_fn, memory)
+                except Exception as exc:  # noqa: BLE001 - pause + save; re-run resumes here
+                    print(f"[pause] {sid}: {type(exc).__name__}: {str(exc)[:200]}", flush=True)
+                    _log_failure(sid, exc)
+                    paused = True
+                    break
+                runs.append(result)
+                _save_progress(progress)  # checkpoint after EVERY run
+                rep = result["report"]
+                print(
+                    f"[ok] {sid} {len(runs)}/{args.k}: "
+                    f"{rep['root_cause_service']}/{rep['root_cause_category']} "
+                    f"service={result['service_top1']} service+type={result['top1']} "
+                    f"misses={result['tool_misses']}/{result['tool_replies']}",
+                    flush=True,
+                )
         if paused:
             break
+    memory.close()
+    _save_progress(progress)
 
     completed = sum(len(v) for v in progress.values())
     planned = len(scenario_ids) * args.k
