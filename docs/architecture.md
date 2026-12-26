@@ -1,13 +1,12 @@
 # Incident Copilot — Architecture
 
-An automated on-call engineer for Kubernetes. When a service breaks, it investigates
-the way a human would — reads metrics, logs, traces and cluster events — writes a
-root-cause report, and (after a human approves) performs the fix and verifies recovery.
+An on-call assistant for Kubernetes. When a service breaks, it reads metrics, logs and
+cluster events, writes a root-cause report, and (after an approval) performs the fix and
+checks the result.
 
-> **What this is / isn't.** This is a *complete, working* demonstration of the whole
-> incident lifecycle, built with production *practices* (queue, DB, approval, guardrails,
-> CI). It is not commercial-scale (no HA / multi-region). That's a deliberate scope, not
-> a missing feature.
+> **What this is / isn't.** A demonstration on a small demo shop, not a production tool. The
+> whole flow ran live once, with the alert and the approval sent by hand. The README lists
+> what was never tested.
 
 ---
 
@@ -29,41 +28,42 @@ flowchart LR
       q["Redis queue"]
       worker["Celery worker"]
       agent["Agent (LangGraph)"]
-      mcp["MCP tool server<br/>(read-only tools)"]
+      tools["Tool functions<br/>(read-only)"]
       exec["Executor<br/>(approved writes only)"]
       db[("Postgres<br/>incidents, runs,<br/>approvals, actions")]
 
-      api --> q --> worker --> agent --> mcp
+      api --> q --> worker --> agent --> tools
       worker --> db
-      api --> exec
+      worker --> exec
     end
 
-    am -- "webhook" --> api
-    agent -- "reads" --> prom & jaeger
-    mcp -- "reads" --> prom & jaeger & shop
+    am -. "webhook (never tested)" .-> api
+    tools -- "reads" --> prom & shop
     exec -- "writes (kubectl)" --> shop
-    human(["on-call human"]) -- "approve / reject (Slack or API)" --> api
+    human(["on-call human"]) -- "approve / reject (API)" --> api
 ```
 
 ---
 
-## End-to-end flow (what runs on a real incident)
+## End-to-end flow
 
 1. **Fault** is injected into a shop service (or happens for real).
-2. **Alertmanager** sees the error rate rise and POSTs a webhook to the **API** (`/alerts`).
+2. An alert reaches the **API** (`POST /alerts`). Alertmanager is configured to send it, but this
+   link was never tested; in the live run the alert was sent by hand.
 3. The **API** validates + deduplicates the alert, creates an **incident** row, and enqueues a job.
 4. A **Celery worker** picks up the job and starts the **agent**.
 5. The **agent** investigates: it calls `detect_anomalies` first (cheap statistics point it at the
    suspicious service), then verifies with `service_health`, `pod_logs`, `query_metrics`,
-   `k8s_events` — looping until it can name the root cause (capped at 8 tool calls).
+   `k8s_events` — looping until it can name the root cause (stops after 5 tool calls).
 6. It writes a **validated report** (root-cause service + category + ranked hypotheses +
    recommended action + confidence). Incident → `awaiting_approval`, with a pending approval.
-7. A **human approves** (Slack button, or `POST /incidents/{id}/approve`). The approver is checked
-   against an allowlist.
-8. The **executor** (separate component, narrow permissions) maps the recommendation to an
+7. Someone **approves** with `POST /incidents/{id}/approve`. The name is checked against a list, but
+   the API does not verify who is calling.
+8. The **executor** (separate module, same Kubernetes permissions) maps the recommendation to an
    allowlisted action and performs it (`kubectl rollout restart/undo/scale`).
-9. It **verifies recovery** (error rate over a recent window drops). Incident → `resolved` /
-   `failed` / `escalated`.
+9. It **checks the repair**: the signal that triggered the alert (error rate or latency), on the
+   service that alerted and on the service that was repaired, with at least 20 user requests.
+   Missing data is "not verified". Incident → `resolved`, `needs_human` (still open) or `escalated`.
 10. Everything is persisted in **Postgres**.
 
 ---
@@ -75,36 +75,34 @@ flowchart LR
 | Mini-shop | `shop/` | 5 instrumented FastAPI services + loadgen; injectable faults |
 | Observability | `infra/observability/` | Prometheus + Alertmanager + Jaeger (Loki/Grafana deferred) |
 | Fault injector | `faults/` | Turns faults on/off via `/admin/faults`; records ground truth |
-| MCP tool server | `src/incident_copilot/mcp_server/` | 5 typed, token-capped, **read-only** tools |
+| Tools | `src/incident_copilot/mcp_server/` | 5 typed, size-limited, **read-only** tools. The agent calls them directly; the MCP server that also offers them is not used |
 | Anomaly detector | `…/mcp_server/anomaly/` | Robust z-score (median/MAD) + magnitude floors |
-| LLM router | `…/llm/` | LiteLLM across Groq→Gemini→OpenRouter, backoff + budget |
+| LLM router | `…/llm/` | LiteLLM: Groq, then OpenRouter, with waiting and retries |
 | Agent | `…/agent/` | LangGraph state graph: triage → investigate loop → report |
-| Record/replay | `…/replay/` | Capture tool outputs; replay with the cluster off |
+| Record/replay | `…/replay/`, `evals/record.py` | Record one fault at a time with all raw metrics; replay without the cluster |
 | API | `…/api/` | Alert webhook, incident API, approval endpoint |
 | Worker | `…/worker/` | Celery jobs: diagnose, execute_action |
 | Guardrails | `…/guardrails/` | Action allowlist + resolution, approver allowlist |
 | Executor | `…/executor/` | Performs approved actions, verifies recovery |
 | Database | `…/db/` | SQLAlchemy models + session |
-| Eval harness | `evals/` | Scenarios × k in replay → accuracy (Wilson CI), pass^k |
+| Eval harness | `evals/` | Recordings × k → first-answer accuracy, baselines, Wilson CI |
 
 ---
 
 ## Key design decisions (and why)
 
 - **State graph, not a free-form loop.** Predictable, testable, and pausable for human approval.
-- **Read/write separation.** The agent can only *read* (MCP tools); all writes go through the
-  executor, only after an approval record exists. The brain and the hands are different processes
-  with different permissions.
-- **Tools via MCP.** Tools are typed, token-capped, and reusable — tested independently of the agent.
+- **Read/write separation.** The agent can only call read-only tools. Writes go through the
+  executor, only after an approval record exists. This is enforced in code; both run in the same
+  worker with the same Kubernetes permissions.
 - **Statistics before the LLM.** A cheap anomaly scan points the agent at the suspicious service
   first, saving tool calls and tokens.
-- **Record/replay.** Most development and all CI evals run against recorded tool outputs — fast,
-  deterministic, free, and RAM-light (no cluster needed).
-- **Provider-agnostic LLM layer.** Automatic fallback survives free-tier limits (proven live: Groq
-  ran out mid-run and it finished on OpenRouter).
-- **Human-in-the-loop.** No write action ever executes without an allowlisted approver's sign-off.
-- **Honest evaluation.** Accuracy is reported with Wilson confidence intervals and pass^k, because
-  a 5–30 scenario suite is a small sample.
+- **Record/replay.** Raw metric samples are replayed in a temporary Prometheus, so any query the
+  agent writes gets its real answer. The clock is frozen at the start of the investigation.
+- **Clean memory in evaluation.** Each run uses a separate database, reset first, with saving off.
+- **LLM fallback.** Groq first, then OpenRouter, so a free-tier limit slows a run down.
+- **Approval first.** No repair runs without an approval record.
+- **Baselines.** The agent is compared with repeating the first alert and with statistics alone.
 
 ---
 

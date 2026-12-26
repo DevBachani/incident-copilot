@@ -1,0 +1,724 @@
+{
+ "aggregate": {
+  "runs": 15,
+  "scenarios": 5,
+  "top1": [
+   0.267,
+   0.109,
+   0.52
+  ],
+  "top3": [
+   0.267,
+   0.109,
+   0.52
+  ],
+  "service_top1": [
+   0.4,
+   0.198,
+   0.643
+  ],
+  "service_top3": [
+   0.467,
+   0.248,
+   0.699
+  ],
+  "action_rate": 0.267,
+  "passk_scenarios": "1/5",
+  "median_tokens": 7347,
+  "median_seconds": 43.5,
+  "mean_fixture_miss_rate": 0.0,
+  "tool_misses": 0,
+  "tool_replies": 90
+ },
+ "runs": {
+  "cart-cpu-01": [
+   {
+    "top1": false,
+    "top3": false,
+    "service_top1": false,
+    "service_top3": false,
+    "action": false,
+    "miss_rate": 0.0,
+    "tool_replies": 6,
+    "tool_misses": 0,
+    "tokens": 6306,
+    "seconds": 88.1,
+    "model": "groq/openai/gpt-oss-120b",
+    "calls_by_model": {
+     "groq/openai/gpt-oss-20b": 3,
+     "openrouter/nvidia/nemotron-3.5-lightning:free": 2,
+     "groq/openai/gpt-oss-120b": 1
+    },
+    "recorded_at": 1798268305.267,
+    "report": {
+     "summary": "No incident detected; all services are operating within normal parameters and no alerts or anomalies were observed.",
+     "root_cause_service": "none",
+     "root_cause_category": "no_incident",
+     "hypotheses": [
+      {
+       "rank": 1,
+       "description": "No incident occurred; metrics for all services are within expected ranges and no alerts were fired.",
+       "confidence": 0.99,
+       "root_cause_service": "none",
+       "root_cause_category": "no_incident"
+      }
+     ],
+     "recommended_action": "Continue normal monitoring and maintain current configuration.",
+     "action_risk": "low",
+     "confidence": 0.99
+    }
+   },
+   {
+    "top1": false,
+    "top3": false,
+    "service_top1": false,
+    "service_top3": false,
+    "action": false,
+    "miss_rate": 0.0,
+    "tool_replies": 6,
+    "tool_misses": 0,
+    "tokens": 6714,
+    "seconds": 44.0,
+    "model": "groq/openai/gpt-oss-120b",
+    "calls_by_model": {
+     "groq/openai/gpt-oss-20b": 4,
+     "openrouter/nvidia/nemotron-3.5-lightning:free": 1,
+     "groq/openai/gpt-oss-120b": 1
+    },
+    "recorded_at": 1798268305.267,
+    "report": {
+     "summary": "Routine check completed with no alerts; all monitored services report healthy request rates, zero errors, and latency within expected thresholds.",
+     "root_cause_service": "",
+     "root_cause_category": "no_incident",
+     "hypotheses": [
+      {
+       "rank": 1,
+       "description": "There was no incident; system metrics show normal operation across all services.",
+       "confidence": 0.98,
+       "root_cause_service": "",
+       "root_cause_category": "no_incident"
+      },
+      {
+       "rank": 2,
+       "description": "A transient issue could have occurred but was not captured by current monitoring granularity.",
+       "confidence": 0.35,
+       "root_cause_service": "unknown",
+       "root_cause_category": "unknown"
+      }
+     ],
+     "recommended_action": "Maintain current monitoring configuration and continue routine checks; no immediate remediation required.",
+     "action_risk": "low",
+     "confidence": 0.96
+    }
+   },
+   {
+    "top1": false,
+    "top3": false,
+    "service_top1": false,
+    "service_top3": false,
+    "action": false,
+    "miss_rate": 0.0,
+    "tool_replies": 6,
+    "tool_misses": 0,
+    "tokens": 6180,
+    "seconds": 25.6,
+    "model": "groq/openai/gpt-oss-120b",
+    "calls_by_model": {
+     "groq/openai/gpt-oss-20b": 4,
+     "openrouter/nvidia/nemotron-3.5-lightning:free": 1,
+     "groq/openai/gpt-oss-120b": 1
+    },
+    "recorded_at": 1798268305.267,
+    "report": {
+     "summary": "Routine check completed; no alerts fired and all observed services reported healthy metrics within normal ranges.",
+     "root_cause_service": "none",
+     "root_cause_category": "no_incident",
+     "hypotheses": [
+      {
+       "rank": 1,
+       "description": "No incident occurred; all services (frontend, catalog, cart) show normal request rates, zero error rates, and latency within expected thresholds.",
+       "confidence": 0.97,
+       "root_cause_service": "none",
+       "root_cause_category": "no_incident"
+      }
+     ],
+     "recommended_action": "Continue standard monitoring and alerting; no remediation needed at this time.",
+     "action_risk": "low",
+     "confidence": 0.96
+    }
+   }
+  ],
+  "catalog-baddata-01": [
+   {
+    "top1": false,
+    "top3": false,
+    "service_top1": false,
+    "service_top3": false,
+    "action": false,
+    "miss_rate": 0.0,
+    "tool_replies": 6,
+    "tool_misses": 0,
+    "tokens": 6103,
+    "seconds": 21.1,
+    "model": "groq/openai/gpt-oss-120b",
+    "calls_by_model": {
+     "groq/openai/gpt-oss-20b": 4,
+     "openrouter/nvidia/nemotron-3.5-lightning:free": 1,
+     "groq/openai/gpt-oss-120b": 1
+    },
+    "recorded_at": 1798269847.844,
+    "report": {
+     "summary": "Routine check completed; all services operating within normal parameters with no alerts or anomalies detected.",
+     "root_cause_service": "none",
+     "root_cause_category": "no_incident",
+     "hypotheses": [
+      {
+       "rank": 1,
+       "description": "No abnormal behavior detected; the system is healthy and operating as expected.",
+       "confidence": 0.99,
+       "root_cause_service": "none",
+       "root_cause_category": "no_incident"
+      }
+     ],
+     "recommended_action": "No remediation required. Continue standard monitoring and observability practices.",
+     "action_risk": "low",
+     "confidence": 0.99
+    }
+   },
+   {
+    "top1": false,
+    "top3": false,
+    "service_top1": false,
+    "service_top3": false,
+    "action": false,
+    "miss_rate": 0.0,
+    "tool_replies": 6,
+    "tool_misses": 0,
+    "tokens": 6246,
+    "seconds": 49.3,
+    "model": "groq/openai/gpt-oss-120b",
+    "calls_by_model": {
+     "groq/openai/gpt-oss-20b": 3,
+     "openrouter/nvidia/nemotron-3.5-lightning:free": 2,
+     "groq/openai/gpt-oss-120b": 1
+    },
+    "recorded_at": 1798269847.844,
+    "report": {
+     "summary": "No incident detected; all monitored services report healthy metrics and no alerts were fired.",
+     "root_cause_service": "",
+     "root_cause_category": "no_incident",
+     "hypotheses": [],
+     "recommended_action": "Continue normal monitoring; no remediation required.",
+     "action_risk": "low",
+     "confidence": 0.97
+    }
+   },
+   {
+    "top1": false,
+    "top3": false,
+    "service_top1": false,
+    "service_top3": false,
+    "action": false,
+    "miss_rate": 0.0,
+    "tool_replies": 6,
+    "tool_misses": 0,
+    "tokens": 5998,
+    "seconds": 19.0,
+    "model": "groq/openai/gpt-oss-120b",
+    "calls_by_model": {
+     "groq/openai/gpt-oss-20b": 4,
+     "openrouter/nvidia/nemotron-3.5-lightning:free": 1,
+     "groq/openai/gpt-oss-120b": 1
+    },
+    "recorded_at": 1798269847.844,
+    "report": {
+     "summary": "No incident detected; all services operating within normal parameters.",
+     "root_cause_service": "none",
+     "root_cause_category": "no_incident",
+     "hypotheses": [
+      {
+       "rank": 1,
+       "description": "No abnormal behavior observed; metrics within normal range and no alerts or events.",
+       "confidence": 0.95,
+       "root_cause_service": "none",
+       "root_cause_category": "no_incident"
+      }
+     ],
+     "recommended_action": "Continue monitoring; no remedial action required.",
+     "action_risk": "low",
+     "confidence": 0.95
+    }
+   }
+  ],
+  "checkout-latency-01": [
+   {
+    "top1": false,
+    "top3": false,
+    "service_top1": true,
+    "service_top3": true,
+    "action": false,
+    "miss_rate": 0.0,
+    "tool_replies": 6,
+    "tool_misses": 0,
+    "tokens": 8022,
+    "seconds": 42.4,
+    "model": "groq/openai/gpt-oss-120b",
+    "calls_by_model": {
+     "groq/openai/gpt-oss-20b": 5,
+     "groq/openai/gpt-oss-120b": 1
+    },
+    "recorded_at": 1798270915.396,
+    "report": {
+     "summary": "High p95 latency alerts for checkout and frontend services were triggered, but Prometheus queries for checkout latency metrics returned no data, indicating a possible metrics collection failure rather than a true performance degradation.",
+     "root_cause_service": "checkout",
+     "root_cause_category": "config_error",
+     "hypotheses": [
+      {
+       "rank": 1,
+       "description": "Metrics ingestion/scrape failure for the checkout service caused missing latency data, leading the alerting system to treat the lack of data as an anomaly.",
+       "confidence": 0.85,
+       "root_cause_service": "checkout",
+       "root_cause_category": "config_error"
+      },
+      {
+       "rank": 2,
+       "description": "A genuine latency spike in checkout due to a downstream dependency slowdown resulted in high p95 latency, but the missing metric series obscured the true values.",
+       "confidence": 0.4,
+       "root_cause_service": "checkout",
+       "root_cause_category": "dependency_failure"
+      },
+      {
+       "rank": 3,
+       "description": "A recent deployment introduced an application error in checkout that increased processing time, manifesting as high p95 latency.",
+       "confidence": 0.3,
+       "root_cause_service": "checkout",
+       "root_cause_category": "bad_deploy"
+      }
+     ],
+     "recommended_action": "Check Prometheus scrape configuration and network connectivity for the checkout service, ensure the service is exposing the http_request_duration_seconds metric, and restart or redeploy the exporter if needed. Validate latency using application logs or tracing once metric collection is restored.",
+     "action_risk": "low",
+     "confidence": 0.8
+    }
+   },
+   {
+    "top1": false,
+    "top3": false,
+    "service_top1": true,
+    "service_top3": true,
+    "action": true,
+    "miss_rate": 0.0,
+    "tool_replies": 6,
+    "tool_misses": 0,
+    "tokens": 7903,
+    "seconds": 42.1,
+    "model": "groq/openai/gpt-oss-120b",
+    "calls_by_model": {
+     "groq/openai/gpt-oss-20b": 5,
+     "groq/openai/gpt-oss-120b": 1
+    },
+    "recorded_at": 1798270915.396,
+    "report": {
+     "summary": "High p95 latency alerts for checkout and frontend services observed on 2026-12-26, with checkout latency at 2.39s (degraded) and frontend latency at 2.21s (warning). No error rate increase detected.",
+     "root_cause_service": "checkout",
+     "root_cause_category": "dependency_failure",
+     "hypotheses": [
+      {
+       "rank": 1,
+       "description": "A recent deployment to the checkout service introduced inefficient code paths causing latency spikes.",
+       "confidence": 0.4,
+       "root_cause_service": "checkout",
+       "root_cause_category": "bad_deploy"
+      },
+      {
+       "rank": 2,
+       "description": "Checkout service is experiencing resource exhaustion (CPU/memory pressure) leading to higher processing times.",
+       "confidence": 0.3,
+       "root_cause_service": "checkout",
+       "root_cause_category": "resource_exhaustion"
+      },
+      {
+       "rank": 3,
+       "description": "A downstream dependency (e.g., payment or inventory service) is responding slowly, increasing checkout latency.",
+       "confidence": 0.2,
+       "root_cause_service": "checkout",
+       "root_cause_category": "dependency_failure"
+      },
+      {
+       "rank": 4,
+       "description": "Network congestion or packet loss between the checkout service and its backend resources is causing delayed responses.",
+       "confidence": 0.1,
+       "root_cause_service": "checkout",
+       "root_cause_category": "network"
+      }
+     ],
+     "recommended_action": "Rollback the most recent checkout deployment and monitor latency; if latency persists, examine resource utilization on checkout pods and investigate downstream service performance; consider scaling checkout service or optimizing its code.",
+     "action_risk": "medium",
+     "confidence": 0.6
+    }
+   },
+   {
+    "top1": false,
+    "top3": false,
+    "service_top1": false,
+    "service_top3": true,
+    "action": false,
+    "miss_rate": 0.0,
+    "tool_replies": 6,
+    "tool_misses": 0,
+    "tokens": 7347,
+    "seconds": 37.7,
+    "model": "groq/openai/gpt-oss-120b",
+    "calls_by_model": {
+     "groq/openai/gpt-oss-20b": 5,
+     "groq/openai/gpt-oss-120b": 1
+    },
+    "recorded_at": 1798270915.396,
+    "report": {
+     "summary": "High p95 latency observed on checkout (2.39 s) and frontend (2.20 s) services with normal request and error rates, indicating a performance degradation without obvious errors.",
+     "root_cause_service": "payment",
+     "root_cause_category": "dependency_failure",
+     "hypotheses": [
+      {
+       "rank": 1,
+       "description": "Downstream payment service is experiencing latency spikes, propagating to checkout and frontend, causing elevated p95 latency.",
+       "confidence": 0.6,
+       "root_cause_service": "payment",
+       "root_cause_category": "dependency_failure"
+      },
+      {
+       "rank": 2,
+       "description": "Resource exhaustion (CPU/memory) on checkout and/or frontend nodes is throttling request processing, increasing latency.",
+       "confidence": 0.3,
+       "root_cause_service": "checkout",
+       "root_cause_category": "resource_exhaustion"
+      },
+      {
+       "rank": 3,
+       "description": "Network congestion or packet loss between services is adding delay to request paths.",
+       "confidence": 0.1,
+       "root_cause_service": "frontend",
+       "root_cause_category": "network"
+      }
+     ],
+     "recommended_action": "Collect detailed metrics from the payment service (latency, error rate, resource usage) and from the affected services' hosts (CPU, memory, I/O). If payment latency is confirmed, remediate the payment service (e.g., restart, scale, or roll back recent changes). If resource limits are hit, consider scaling out checkout and frontend pods or adjusting resource requests/limits. Also run network diagnostics (ping, traceroute, latency histograms) between services to rule out network issues.",
+     "action_risk": "medium",
+     "confidence": 0.65
+    }
+   }
+  ],
+  "payment-errors-01": [
+   {
+    "top1": true,
+    "top3": true,
+    "service_top1": true,
+    "service_top3": true,
+    "action": false,
+    "miss_rate": 0.0,
+    "tool_replies": 6,
+    "tool_misses": 0,
+    "tokens": 11051,
+    "seconds": 45.1,
+    "model": "groq/openai/gpt-oss-120b",
+    "calls_by_model": {
+     "groq/openai/gpt-oss-20b": 5,
+     "groq/openai/gpt-oss-120b": 1
+    },
+    "recorded_at": 1798271977.835,
+    "report": {
+     "summary": "Critical alert triggered due to a high error rate (22%) in the payment service, with frequent 500 Internal Server Errors and unhandled error logs observed.",
+     "root_cause_service": "payment",
+     "root_cause_category": "application_error",
+     "hypotheses": [
+      {
+       "rank": 1,
+       "description": "A recent code change introduced an unhandled exception in the POST /pay handler, causing a surge in 500 errors and elevated error rate.",
+       "confidence": 0.78,
+       "root_cause_service": "payment",
+       "root_cause_category": "application_error"
+      },
+      {
+       "rank": 2,
+       "description": "A downstream dependency (e.g., database or external payment gateway) became unavailable, leading the payment service to return errors.",
+       "confidence": 0.45,
+       "root_cause_service": "payment",
+       "root_cause_category": "dependency_failure"
+      },
+      {
+       "rank": 3,
+       "description": "Metrics for payment_errors_total are missing or misconfigured, causing the alert to fire on stale data.",
+       "confidence": 0.22,
+       "root_cause_service": "payment",
+       "root_cause_category": "config_error"
+      }
+     ],
+     "recommended_action": "Immediately roll back the most recent payment service deployment and redeploy a known good version. While rolled back, collect full stack traces for the unhandled errors, add proper error handling, and verify downstream dependencies are healthy. After validation, re‑introduce the fix with additional monitoring and alerts.",
+     "action_risk": "medium",
+     "confidence": 0.85
+    }
+   },
+   {
+    "top1": true,
+    "top3": true,
+    "service_top1": true,
+    "service_top3": true,
+    "action": true,
+    "miss_rate": 0.0,
+    "tool_replies": 6,
+    "tool_misses": 0,
+    "tokens": 8600,
+    "seconds": 43.5,
+    "model": "groq/openai/gpt-oss-120b",
+    "calls_by_model": {
+     "groq/openai/gpt-oss-20b": 4,
+     "openrouter/nvidia/nemotron-3.5-lightning:free": 1,
+     "groq/openai/gpt-oss-120b": 1
+    },
+    "recorded_at": 1798271977.835,
+    "report": {
+     "summary": "Critical alert triggered for payment service due to a high error rate (22%) with degraded status, while other services remain healthy.",
+     "root_cause_service": "payment",
+     "root_cause_category": "application_error",
+     "hypotheses": [
+      {
+       "rank": 1,
+       "description": "A recent code change introduced a bug in the payment service causing request failures.",
+       "confidence": 0.6,
+       "root_cause_service": "payment",
+       "root_cause_category": "application_error"
+      },
+      {
+       "rank": 2,
+       "description": "The payment service is unable to reach a downstream dependency, leading to errors.",
+       "confidence": 0.2,
+       "root_cause_service": "payment",
+       "root_cause_category": "dependency_failure"
+      },
+      {
+       "rank": 3,
+       "description": "Resource exhaustion (CPU/memory) on payment pods is causing request timeouts and errors.",
+       "confidence": 0.1,
+       "root_cause_service": "payment",
+       "root_cause_category": "resource_exhaustion"
+      },
+      {
+       "rank": 4,
+       "description": "Misconfiguration (e.g., wrong endpoint or credentials) in payment service settings is producing failures.",
+       "confidence": 0.05,
+       "root_cause_service": "payment",
+       "root_cause_category": "config_error"
+      }
+     ],
+     "recommended_action": "Initiate an immediate rollback of the latest payment service deployment (or restart the affected pods) and restore log access to diagnose the exact failure. After stabilizing the service, perform a post‑mortem on the recent changes.",
+     "action_risk": "medium",
+     "confidence": 0.75
+    }
+   },
+   {
+    "top1": true,
+    "top3": true,
+    "service_top1": true,
+    "service_top3": true,
+    "action": true,
+    "miss_rate": 0.0,
+    "tool_replies": 6,
+    "tool_misses": 0,
+    "tokens": 8836,
+    "seconds": 44.3,
+    "model": "groq/openai/gpt-oss-120b",
+    "calls_by_model": {
+     "groq/openai/gpt-oss-20b": 5,
+     "groq/openai/gpt-oss-120b": 1
+    },
+    "recorded_at": 1798271977.835,
+    "report": {
+     "summary": "Payment service observed a critical increase in error rate (~22%) with multiple 500 Internal Server Errors and an unhandled exception log, causing degraded status despite normal request volume and latency.",
+     "root_cause_service": "payment",
+     "root_cause_category": "application_error",
+     "hypotheses": [
+      {
+       "rank": 1,
+       "description": "A recent code change introduced an unhandled exception in the POST /pay handler, resulting in 500 errors.",
+       "confidence": 0.6,
+       "root_cause_service": "payment",
+       "root_cause_category": "application_error"
+      },
+      {
+       "rank": 2,
+       "description": "A downstream dependency (e.g., payment gateway or database) is failing, propagating errors to the payment service.",
+       "confidence": 0.3,
+       "root_cause_service": "payment",
+       "root_cause_category": "dependency_failure"
+      },
+      {
+       "rank": 3,
+       "description": "Resource exhaustion (e.g., connection pool limits) is causing request handling failures.",
+       "confidence": 0.1,
+       "root_cause_service": "payment",
+       "root_cause_category": "resource_exhaustion"
+      }
+     ],
+     "recommended_action": "Rollback the most recent payment service deployment or hot‑fix the handler to add proper error handling; then monitor error_rate and logs. If rollback is not possible, restart the payment pods and increase logging for deeper investigation.",
+     "action_risk": "medium",
+     "confidence": 0.78
+    }
+   }
+  ],
+  "payment-latency-01": [
+   {
+    "top1": false,
+    "top3": false,
+    "service_top1": false,
+    "service_top3": false,
+    "action": false,
+    "miss_rate": 0.0,
+    "tool_replies": 6,
+    "tool_misses": 0,
+    "tokens": 9125,
+    "seconds": 32.9,
+    "model": "groq/openai/gpt-oss-120b",
+    "calls_by_model": {
+     "groq/openai/gpt-oss-20b": 5,
+     "groq/openai/gpt-oss-120b": 1
+    },
+    "recorded_at": 1798273043.347,
+    "report": {
+     "summary": "High p95 latency observed across checkout, payment, and frontend services with degraded status but no errors, indicating a systemic performance degradation.",
+     "root_cause_service": "database",
+     "root_cause_category": "dependency_failure",
+     "hypotheses": [
+      {
+       "rank": 1,
+       "description": "Shared database is overloaded or experiencing contention, causing increased response times for dependent services.",
+       "confidence": 0.6,
+       "root_cause_service": "database",
+       "root_cause_category": "dependency_failure"
+      },
+      {
+       "rank": 2,
+       "description": "Network latency or packet loss between services and their downstream dependencies is elevating request latency.",
+       "confidence": 0.2,
+       "root_cause_service": "network",
+       "root_cause_category": "network"
+      },
+      {
+       "rank": 3,
+       "description": "A recent configuration change (e.g., connection pool size) introduced latency spikes.",
+       "confidence": 0.1,
+       "root_cause_service": "config",
+       "root_cause_category": "config_error"
+      },
+      {
+       "rank": 4,
+       "description": "Insufficient resources (CPU/memory) on shared infrastructure leading to slower processing.",
+       "confidence": 0.1,
+       "root_cause_service": "shared_infra",
+       "root_cause_category": "resource_exhaustion"
+      }
+     ],
+     "recommended_action": "Immediately inspect database performance metrics (CPU, I/O, connection pool usage), check for long-running queries, and consider scaling or throttling. Review recent config changes related to database connections. If database load is the cause, apply mitigation (e.g., add read replicas or increase resources). Monitor latency after mitigation before declaring resolved.",
+     "action_risk": "medium",
+     "confidence": 0.65
+    }
+   },
+   {
+    "top1": true,
+    "top3": true,
+    "service_top1": true,
+    "service_top3": true,
+    "action": true,
+    "miss_rate": 0.0,
+    "tool_replies": 6,
+    "tool_misses": 0,
+    "tokens": 10546,
+    "seconds": 263.3,
+    "model": "groq/openai/gpt-oss-120b",
+    "calls_by_model": {
+     "groq/openai/gpt-oss-20b": 2,
+     "openrouter/nvidia/nemotron-3.5-lightning:free": 3,
+     "groq/openai/gpt-oss-120b": 1
+    },
+    "recorded_at": 1798273043.347,
+    "report": {
+     "summary": "High p95 latency observed across checkout, payment, and frontend services with degraded status but no increase in error rates, indicating a systemic performance degradation likely originating from the payment service.",
+     "root_cause_service": "payment",
+     "root_cause_category": "application_error",
+     "hypotheses": [
+      {
+       "rank": 1,
+       "description": "A recent deployment to the payment service introduced inefficient processing or a blocking call, causing elevated latency that propagates to checkout and frontend.",
+       "confidence": 0.6,
+       "root_cause_service": "payment",
+       "root_cause_category": "application_error"
+      },
+      {
+       "rank": 2,
+       "description": "The downstream database or external payment gateway is experiencing resource exhaustion, leading to slower responses for all services that depend on it.",
+       "confidence": 0.25,
+       "root_cause_service": "payment",
+       "root_cause_category": "resource_exhaustion"
+      },
+      {
+       "rank": 3,
+       "description": "Network congestion or intermittent packet loss between the services and the payment backend is increasing round‑trip times.",
+       "confidence": 0.15,
+       "root_cause_service": "payment",
+       "root_cause_category": "network"
+      }
+     ],
+     "recommended_action": "Initiate an immediate rollback of the latest payment service deployment and monitor latency; if latency persists, examine database/query performance and network paths to the payment backend.",
+     "action_risk": "medium",
+     "confidence": 0.6
+    }
+   },
+   {
+    "top1": false,
+    "top3": false,
+    "service_top1": false,
+    "service_top3": false,
+    "action": false,
+    "miss_rate": 0.0,
+    "tool_replies": 6,
+    "tool_misses": 0,
+    "tokens": 5243,
+    "seconds": 325.4,
+    "model": "groq/openai/gpt-oss-120b",
+    "calls_by_model": {
+     "openrouter/nvidia/nemotron-3.5-lightning:free": 2,
+     "groq/openai/gpt-oss-120b": 1
+    },
+    "recorded_at": 1798273043.347,
+    "report": {
+     "summary": "High p95 latency observed across checkout, payment, and frontend services with degraded status despite normal request and error rates, indicating a systemic issue affecting multiple services.",
+     "root_cause_service": "unknown",
+     "root_cause_category": "dependency_failure",
+     "hypotheses": [
+      {
+       "rank": 1,
+       "description": "A shared downstream dependency (e.g., database or external API) is experiencing latency, causing high p95 latency in all affected services.",
+       "confidence": 0.7,
+       "root_cause_service": "unknown",
+       "root_cause_category": "dependency_failure"
+      },
+      {
+       "rank": 2,
+       "description": "Network congestion or packet loss between the services and their backend dependencies is introducing latency.",
+       "confidence": 0.2,
+       "root_cause_service": "unknown",
+       "root_cause_category": "network"
+      },
+      {
+       "rank": 3,
+       "description": "A recent configuration change (e.g., timeout settings) inadvertently increased latency thresholds.",
+       "confidence": 0.1,
+       "root_cause_service": "unknown",
+       "root_cause_category": "config_error"
+      }
+     ],
+     "recommended_action": "Investigate downstream dependencies (database, caches, external APIs) for latency spikes; review recent changes to those services; collect detailed traces/logs; consider restarting or scaling the affected dependency.",
+     "action_risk": "low",
+     "confidence": 0.75
+    }
+   }
+  ]
+ }
+}
