@@ -17,6 +17,7 @@ from incident_copilot.db.models import Action, AgentRun, Approval, Evidence, Inc
 from incident_copilot.executor import executor
 from incident_copilot.mcp_server import tools
 from incident_copilot.mcp_server.schemas import RecentTraffic
+from incident_copilot.memory import store
 from incident_copilot.worker import tasks
 
 GOOD = RecentTraffic(requests=60, error_rate=0.0, p95_latency_s=0.02)
@@ -195,3 +196,29 @@ def test_failed_action_needs_a_person(
     tasks.execute_action(1, 1)
     with db() as session:
         assert session.get(Incident, 1).status == "needs_human"  # type: ignore[union-attr]
+
+
+def test_replayed_test_incidents_are_never_remembered(
+    db: sessionmaker[Session], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.undo()  # use the real _remember_resolved ...
+    saved: list[int] = []
+
+    @contextmanager
+    def scope() -> Iterator[Session]:
+        with db.begin() as session:
+            yield session
+
+    monkeypatch.setattr(tasks, "session_scope", scope)
+    monkeypatch.setattr(store, "store_incident", lambda i, *_: saved.append(i))
+    with db.begin() as session:
+        run = session.get(AgentRun, 1)
+        assert run is not None
+        run.report = {"root_cause_service": "payment", "root_cause_category": "unknown"}
+        session.get(Incident, 1).scenario_id = "payment-errors-01"  # type: ignore[union-attr]
+    tasks._remember_resolved(1)
+    assert saved == []
+    with db.begin() as session:
+        session.get(Incident, 1).scenario_id = None  # type: ignore[union-attr]
+    tasks._remember_resolved(1)  # ... and real incidents still are
+    assert saved == [1]

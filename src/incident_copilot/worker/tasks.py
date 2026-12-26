@@ -141,6 +141,9 @@ def _remember_resolved(incident_id: int) -> None:
                 .order_by(AgentRun.id.desc())
             ).first()
             report = run.report if run else None
+            incident = session.get(Incident, incident_id)
+            if incident is None or incident.scenario_id:
+                return  # a replayed test incident must never become a "past incident"
         if report:
             store_incident(
                 incident_id,
