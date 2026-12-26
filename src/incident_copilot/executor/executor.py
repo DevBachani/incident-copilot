@@ -12,9 +12,16 @@ import time
 from typing import Any
 
 from ..config import get_settings
-from ..mcp_server.tools import service_health
+from ..mcp_server.tools import recent_traffic
 
 _NS = get_settings().shop_namespace
+
+ERROR_RATE, LATENCY = "error_rate", "latency"
+# A repair counts as verified only below these limits, with at least this much real traffic.
+MAX_ERROR_RATE = 0.05
+MAX_P95_LATENCY_S = 1.0  # same limit as the HighLatencyP95 alert
+MIN_REQUESTS = 20
+_VERIFY_WINDOW = "1m"
 
 
 def _kubectl(args: list[str]) -> tuple[bool, str]:
@@ -46,10 +53,51 @@ def execute(action: dict[str, Any]) -> tuple[bool, str]:
     return False, f"unknown action: {kind}"
 
 
-def verify_recovery(service: str, wait_s: int = 70) -> tuple[bool, str]:
-    """After an action, wait for the rollout + metrics to settle, then check a
-    recent (1m) window so pre-fix errors have aged out."""
+def signals_for_alert(*alert_texts: str | None) -> tuple[str, ...]:
+    """Which signal(s) triggered the alert, from its name/symptom. Unclear -> check both."""
+    text = " ".join(t or "" for t in alert_texts).lower()
+    signals = []
+    if "error" in text:
+        signals.append(ERROR_RATE)
+    if "latency" in text or "slow" in text:
+        signals.append(LATENCY)
+    return tuple(signals) or (ERROR_RATE, LATENCY)
+
+
+def _check(service: str, signal: str) -> tuple[bool, str]:
+    """One service, one signal. True only when there is enough data AND it is within limits."""
+    try:
+        traffic = recent_traffic(service, window=_VERIFY_WINDOW)
+    except Exception as exc:  # noqa: BLE001 - an unreadable metric is missing data
+        return (
+            False,
+            f"{service} {signal}: metrics unavailable, not verified ({type(exc).__name__})",
+        )
+    if traffic.requests is None:
+        return False, f"{service} {signal}: not verified, no request data"
+    if traffic.requests < MIN_REQUESTS:
+        return False, (
+            f"{service} {signal}: not verified, only {traffic.requests:.0f} requests "
+            f"(need {MIN_REQUESTS})"
+        )
+    value = traffic.error_rate if signal == ERROR_RATE else traffic.p95_latency_s
+    limit = MAX_ERROR_RATE if signal == ERROR_RATE else MAX_P95_LATENCY_S
+    if value is None:
+        return False, f"{service} {signal}: not verified, no data"
+    ok = value < limit
+    verdict = "ok" if ok else "still failing"
+    return ok, f"{service} {signal}: {verdict}, {value:.3f} (limit {limit})"
+
+
+def verify_recovery(
+    alerted_service: str, repaired_service: str, signals: tuple[str, ...], wait_s: int = 70
+) -> tuple[bool, str]:
+    """Recheck the alert's own signal on the service that alerted AND the one we repaired.
+
+    Waits so that requests from before the repair leave the 1-minute window. Anything
+    that cannot be measured (no traffic, too few requests, no metrics) is "not verified".
+    """
     time.sleep(wait_s)  # worker-side wait
-    health = service_health(service, window="1m")
-    recovered = health.error_rate < 0.05
-    return recovered, f"{service}: status={health.status}, error_rate={health.error_rate:.2%}"
+    services = dict.fromkeys((alerted_service, repaired_service))
+    results = [_check(service, signal) for service in services for signal in signals]
+    return all(ok for ok, _ in results), "; ".join(detail for _, detail in results)

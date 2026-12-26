@@ -19,6 +19,12 @@ class ServiceHealth(BaseModel):
     note: str = ""
 
 
+class RecentTraffic(BaseModel):
+    requests: float | None
+    error_rate: float | None
+    p95_latency_s: float | None
+
+
 class SeriesSummary(BaseModel):
     labels: str
     min: float

@@ -28,6 +28,8 @@ from pathlib import Path
 import httpx
 import yaml
 
+from incident_copilot.replay.lock import RecordingInProgressError, recording_lock
+
 SCENARIO_DIR = Path(__file__).parent / "scenarios"
 GROUND_TRUTH = Path(__file__).parent / "ground_truth.jsonl"
 NAMESPACE = os.getenv("SHOP_NAMESPACE", "shop")
@@ -150,14 +152,19 @@ def main() -> None:
     sub.add_parser("list")
     args = parser.parse_args()
 
-    if args.command == "inject":
-        cmd_inject(args.scenario_id)
-    elif args.command == "clear":
-        cmd_clear(args.scenario_id)
-    elif args.command == "clear-all":
-        cmd_clear_all()
-    elif args.command == "list":
+    if args.command == "list":
         cmd_list()
+        return
+    try:
+        with recording_lock():  # never change a fault while a recording is being made
+            if args.command == "inject":
+                cmd_inject(args.scenario_id)
+            elif args.command == "clear":
+                cmd_clear(args.scenario_id)
+            else:
+                cmd_clear_all()
+    except RecordingInProgressError as exc:
+        sys.exit(str(exc))
 
 
 if __name__ == "__main__":

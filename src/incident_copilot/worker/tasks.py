@@ -7,13 +7,12 @@ replay mode (no cluster) — so the full queue pipeline is demoable offline.
 from __future__ import annotations
 
 import datetime as dt
-from pathlib import Path
+import logging
 from typing import Any
 
 from sqlalchemy import select
 
 from ..agent.run import diagnose
-from ..agent.tools_registry import run_tool
 from ..db.models import Action, AgentRun, Approval, Evidence, Incident
 from ..db.session import session_scope
 from ..executor import executor
@@ -21,7 +20,9 @@ from ..guardrails.actions import resolve_action
 from ..replay.store import FixtureStore
 from .celery_app import celery_app
 
-_TERMINAL_OR_DONE = {"diagnosing", "awaiting_approval", "executing", "resolved"}
+log = logging.getLogger(__name__)
+
+_TERMINAL_OR_DONE = {"diagnosing", "awaiting_approval", "executing", "resolved", "needs_human"}
 
 
 @celery_app.task(name="diagnose_incident")
@@ -38,12 +39,13 @@ def diagnose_incident(incident_id: int) -> dict[str, Any]:
         incident.status = "diagnosing"
 
     # Phase 2: run the agent (outside the DB transaction). Replay if fixtures exist.
-    tool_fn = run_tool
-    if scenario_id and Path(f"evals/fixtures/{scenario_id}.json").exists():
-        store = FixtureStore(scenario_id)
+    store = FixtureStore(scenario_id) if scenario_id else None
+    if store is not None and store.exists():
         store.load()
-        tool_fn = store.replay
-    out = diagnose(alert, tool_fn=tool_fn)
+        with store.serving() as tool_fn:
+            out = diagnose(store.alert_input(), tool_fn=tool_fn)
+    else:
+        out = diagnose(alert)
     report, stats = out["report"], out["stats"]
 
     # Phase 3: persist run + report + a pending approval for the recommended action
@@ -96,11 +98,15 @@ def execute_action(incident_id: int, approval_id: int) -> dict[str, Any]:
         session.add(action)
         session.flush()
         action_id = action.id
-        session.get(Incident, incident_id).status = "executing"  # type: ignore[union-attr]
+        incident = session.get(Incident, incident_id)
+        assert incident is not None  # the approval row has a foreign key to it
+        incident.status = "executing"
+        alerted_service = incident.alert_service
+        signals = executor.signals_for_alert(incident.symptom, incident.dedup_key)
 
     ok, msg = executor.execute(spec)
     if ok and spec["kind"] != "escalate":
-        recovered, verify_msg = executor.verify_recovery(spec["service"])
+        recovered, verify_msg = executor.verify_recovery(alerted_service, spec["service"], signals)
     else:
         recovered, verify_msg = (spec["kind"] == "escalate"), msg
 
@@ -112,7 +118,10 @@ def execute_action(incident_id: int, approval_id: int) -> dict[str, Any]:
         if spec["kind"] == "escalate":
             incident.status = "escalated"  # type: ignore[union-attr]
         else:
-            incident.status = "resolved" if recovered else "failed"  # type: ignore[union-attr]
+            # Not verified = still open, and listed for a person (GET /incidents?status=needs_human)
+            incident.status = "resolved" if recovered else "needs_human"  # type: ignore[union-attr]
+            if not recovered:
+                log.warning("incident %s needs a human: %s | %s", incident_id, msg, verify_msg)
 
     if recovered and spec["kind"] != "escalate":
         _remember_resolved(incident_id)
@@ -131,6 +140,9 @@ def _remember_resolved(incident_id: int) -> None:
                 .order_by(AgentRun.id.desc())
             ).first()
             report = run.report if run else None
+            incident = session.get(Incident, incident_id)
+            if incident is None or incident.scenario_id:
+                return  # a replayed test incident must never become a "past incident"
         if report:
             store_incident(
                 incident_id,

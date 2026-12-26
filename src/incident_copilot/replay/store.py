@@ -1,83 +1,165 @@
-"""FixtureStore — records tool (name, args) -> result pairs, and replays them.
+"""Replay one recorded incident, frozen at the moment the investigation started.
 
-Keys use normalized arguments (sorted keys, canonical PromQL spacing) and only
-relative time windows (window_minutes), never absolute timestamps, so a recorded
-call matches on replay.
+A recording (evals/fixtures/<scenario>/) holds:
+- recording.json   the phases, the fault-state checks, every alert that fired, logs and events
+- metrics.json.gz  every raw metric sample from the recording's own Prometheus
+
+Metric tools are not looked up in a list of saved answers. The raw samples are loaded into a
+temporary Prometheus and the real tool code runs against it, so ANY query the agent writes
+gets the answer it would have got live. Samples from after the investigation started are
+not loaded, so the agent cannot see the future.
 """
 
 from __future__ import annotations
 
+import gzip
 import json
+import subprocess
+import tempfile
+import time
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
+import httpx
+
 from ..agent.tools_registry import run_tool
+from ..mcp_server.backends.prometheus import frozen_prometheus
 
 FIXTURES_DIR = Path("evals/fixtures")
+SERVICES = ["frontend", "catalog", "cart", "checkout", "payment"]
+_IMAGE = "prom/prometheus:v3.1.0"  # same version as the cluster
+_METRIC_TOOLS = {"detect_anomalies", "service_health", "query_metrics"}
 
-# Standard calls recorded during priming so replay covers calls a future agent
-# version might make (not just the ones this run happened to make).
-_SERVICES = ["frontend", "catalog", "cart", "checkout", "payment"]
-
-# Common PromQL the agent tends to ask for — primed so replay covers them.
-_STANDARD_PROMQL = [
-    "sum by (service)(rate(shop_http_requests_total[5m]))",
-    'sum by (service)(rate(shop_http_requests_total{status=~"5.."}[5m]))',
-    "histogram_quantile(0.95, sum by (service, le)"
-    "(rate(shop_http_request_duration_seconds_bucket[5m])))",
-]
+ToolFn = Callable[[str, str | dict[str, Any]], dict[str, Any]]
 
 
-def _normalize(name: str, arguments: str | dict[str, Any]) -> str:
-    args = json.loads(arguments) if isinstance(arguments, str) else dict(arguments)
-    if "promql" in args and isinstance(args["promql"], str):
-        args["promql"] = " ".join(args["promql"].split())
-    return f"{name}::{json.dumps(args, sort_keys=True)}"
+def recorded_ids(fixtures_dir: Path = FIXTURES_DIR) -> list[str]:
+    return sorted(p.parent.name for p in fixtures_dir.glob("*/recording.json"))
+
+
+def to_openmetrics(series: list[dict[str, Any]], until: float) -> str:
+    """Raw Prometheus samples -> OpenMetrics text, dropping anything after `until`."""
+    lines: list[str] = []
+    for item in sorted(series, key=lambda s: s["metric"]["__name__"]):
+        labels = ",".join(
+            f"{k}={json.dumps(v, ensure_ascii=False)}"
+            for k, v in sorted(item["metric"].items())
+            if k != "__name__"
+        )
+        name = item["metric"]["__name__"]
+        lines += [f"{name}{{{labels}}} {v} {ts:.3f}" for ts, v in item["values"] if ts <= until]
+    return "\n".join([*lines, "# EOF\n"])
 
 
 class FixtureStore:
     def __init__(self, scenario_id: str, fixtures_dir: Path = FIXTURES_DIR) -> None:
         self.scenario_id = scenario_id
-        self.path = fixtures_dir / f"{scenario_id}.json"
+        self.dir = fixtures_dir / scenario_id
         self.data: dict[str, Any] = {}
         self.calls = 0
         self.misses = 0
+        self._url = ""
 
-    # --- live recording ---
-    def record(self, name: str, arguments: str | dict[str, Any]) -> dict[str, Any]:
-        self.calls += 1
-        result = run_tool(name, arguments)
-        self.data[_normalize(name, arguments)] = result
-        return result
+    def exists(self) -> bool:
+        return (self.dir / "recording.json").exists()
 
-    def prime(self) -> None:
-        """Record a standard set of calls for every service, broadening replay coverage."""
-        self.record("detect_anomalies", {})
-        self.record("k8s_events", {})
-        for svc in _SERVICES:
-            self.record("service_health", {"service": svc})
-            self.record("pod_logs", {"service": svc})
-            self.record("pod_logs", {"service": svc, "previous": True})
-        for promql in _STANDARD_PROMQL:
-            self.record("query_metrics", {"promql": promql})
-
-    def save(self) -> None:
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.path.write_text(json.dumps(self.data, indent=2))
-
-    # --- replay ---
     def load(self) -> None:
-        self.data = json.loads(self.path.read_text()) if self.path.exists() else {}
+        self.data = json.loads((self.dir / "recording.json").read_text(encoding="utf-8"))
+
+    @property
+    def investigated_at(self) -> float:
+        at: float = self.data["investigated_at"]
+        return at
+
+    def alerts(self) -> list[dict[str, Any]]:
+        """Every alert that had really fired when the investigation started, oldest first."""
+        fired = [a for a in self.data["alerts"] if a["fired_at_unix"] <= self.investigated_at]
+        keys = ("alertname", "service", "symptom", "severity", "fired_at")
+        return [{k: a[k] for k in keys} for a in fired]
+
+    def alert_input(self) -> dict[str, Any]:
+        """What the agent is given. An empty list stays empty: no made-up alerts."""
+        alerts = self.alerts()
+        if alerts:
+            return {"alerts": alerts}
+        return {"alerts": [], "note": "No Prometheus alert has fired."}
+
+    @contextmanager
+    def serving(self) -> Iterator[ToolFn]:
+        """Start the temporary Prometheus and yield the replay tool function."""
+        raw = gzip.decompress((self.dir / "metrics.json.gz").read_bytes())
+        text = to_openmetrics(json.loads(raw), until=self.investigated_at)
+        with tempfile.TemporaryDirectory() as tmp:
+            Path(tmp, "metrics.om").write_text(text, encoding="utf-8", newline="\n")
+            Path(tmp, "empty.yml").write_text("scrape_configs: []\n", encoding="utf-8")
+            script = (
+                "promtool tsdb create-blocks-from openmetrics /in/metrics.om /prometheus "
+                "&& exec prometheus --config.file=/in/empty.yml --storage.tsdb.path=/prometheus "
+                "--storage.tsdb.retention.time=100y"
+            )
+            container = subprocess.run(
+                ["docker", "run", "-d", "--rm", "--memory=300m", "-p", "127.0.0.1::9090"]
+                + ["-v", f"{tmp}:/in:ro", "--entrypoint", "sh", _IMAGE, "-c", script],
+                capture_output=True,
+                text=True,
+                check=True,
+            ).stdout.strip()
+            try:
+                self._url = _wait_ready(container)
+                yield self.replay
+            finally:
+                self._url = ""
+                subprocess.run(["docker", "rm", "-f", "-v", container], capture_output=True)
 
     def replay(self, name: str, arguments: str | dict[str, Any]) -> dict[str, Any]:
         self.calls += 1
-        key = _normalize(name, arguments)
-        if key in self.data:
-            cached: dict[str, Any] = self.data[key]
-            return cached
+        try:
+            args = json.loads(arguments) if isinstance(arguments, str) else dict(arguments)
+        except ValueError:
+            args = None
+        if not isinstance(args, dict):
+            return {"error": "arguments must be a JSON object"}
+        if name in _METRIC_TOOLS:
+            if not self._url:
+                raise RuntimeError("metric replay needs `with store.serving()`")
+            with frozen_prometheus(self._url, self.investigated_at):
+                return run_tool(name, args)
+        if name == "pod_logs" and args.get("service") in SERVICES:
+            return self._logs(**args)
+        if name == "k8s_events":
+            events, limit = self.data["events"], int(args.get("limit", 20))
+            return {**events, "events": events["events"][:limit]}
         self.misses += 1
         return {"no_recorded_data": True, "tool": name}
+
+    def _logs(
+        self, service: str, previous: bool = False, tail_lines: int = 40, **_: Any
+    ) -> dict[str, Any]:
+        log = self.data["logs"][service]["previous" if previous else "current"]
+        tail = min(int(tail_lines), 100)
+        lines = log["lines"][-tail:] if tail > 0 else []
+        return {**log, "lines": lines, "truncated": len(lines) >= tail}
 
     @property
     def miss_rate(self) -> float:
         return self.misses / self.calls if self.calls else 0.0
+
+
+def _wait_ready(container: str, timeout_s: float = 60.0) -> str:
+    deadline = time.time() + timeout_s
+    while time.time() < deadline:
+        out = subprocess.run(
+            ["docker", "port", container, "9090/tcp"], capture_output=True, text=True
+        ).stdout.strip()
+        if out:
+            url = f"http://{out.splitlines()[0]}"
+            try:
+                if httpx.get(f"{url}/-/ready", timeout=2).status_code == 200:
+                    return url
+            except httpx.HTTPError:
+                pass
+        time.sleep(0.5)
+    logs = subprocess.run(["docker", "logs", container], capture_output=True, text=True)
+    raise RuntimeError(f"replay Prometheus did not start: {(logs.stdout + logs.stderr)[-500:]}")
