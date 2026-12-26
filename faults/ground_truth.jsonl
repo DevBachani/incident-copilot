@@ -103,3 +103,11 @@
 {"ts": "2026-12-26T06:39:24.296369+00:00", "action": "clear", "scenario_id": "cart-cpu-01", "root_cause_service": "cart", "root_cause_category": "resource_exhaustion"}
 {"ts": "2026-12-26T06:53:22.568651+00:00", "action": "inject", "scenario_id": "cart-cpu-01", "root_cause_service": "cart", "root_cause_category": "resource_exhaustion"}
 {"ts": "2026-12-26T06:58:30.927696+00:00", "action": "clear", "scenario_id": "cart-cpu-01", "root_cause_service": "cart", "root_cause_category": "resource_exhaustion"}
+{"ts": "2026-12-26T07:19:04.542987+00:00", "action": "inject", "scenario_id": "catalog-baddata-01", "root_cause_service": "catalog", "root_cause_category": "application_error"}
+{"ts": "2026-12-26T07:24:11.141406+00:00", "action": "clear", "scenario_id": "catalog-baddata-01", "root_cause_service": "catalog", "root_cause_category": "application_error"}
+{"ts": "2026-12-26T07:36:51.624610+00:00", "action": "inject", "scenario_id": "checkout-latency-01", "root_cause_service": "checkout", "root_cause_category": "application_error"}
+{"ts": "2026-12-26T07:41:56.898369+00:00", "action": "clear", "scenario_id": "checkout-latency-01", "root_cause_service": "checkout", "root_cause_category": "application_error"}
+{"ts": "2026-12-26T07:54:32.771169+00:00", "action": "inject", "scenario_id": "payment-errors-01", "root_cause_service": "payment", "root_cause_category": "application_error"}
+{"ts": "2026-12-26T07:59:40.352872+00:00", "action": "clear", "scenario_id": "payment-errors-01", "root_cause_service": "payment", "root_cause_category": "application_error"}
+{"ts": "2026-12-26T08:12:19.670424+00:00", "action": "inject", "scenario_id": "payment-latency-01", "root_cause_service": "payment", "root_cause_category": "application_error"}
+{"ts": "2026-12-26T08:17:26.056461+00:00", "action": "clear", "scenario_id": "payment-latency-01", "root_cause_service": "payment", "root_cause_category": "application_error"}
