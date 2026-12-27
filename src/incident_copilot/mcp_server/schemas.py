@@ -66,6 +66,17 @@ class PodLog(BaseModel):
     )
 
 
+class TraceSearch(BaseModel):
+    service: str
+    lookback_minutes: int
+    matched: int = Field(description="finished requests through this service in the window")
+    failed: int = Field(description="how many of them contain an error")
+    traces: list[list[str]] = Field(
+        description="example requests; one line per service call, indented under its caller"
+    )
+    untrusted: bool = True
+
+
 class K8sEvent(BaseModel):
     type: str
     reason: str

@@ -4,8 +4,8 @@
     uv run python evals/record.py --all      # every fault that has no recording yet
 
 - Only one recording job can run at a time (recording_lock). faults/inject.py respects it too.
-- Every recording starts with new shop pods (all faults off, they live in memory) and an empty
-  Prometheus, so nothing from an earlier fault can leak in.
+- Every recording starts with new shop pods (all faults off, they live in memory), an empty
+  Prometheus and an empty Jaeger, so nothing from an earlier fault can leak in.
 - The fault state of ALL services is read every few seconds. If anything other than the
   intended fault is active at the start, during or at the end of the fault period, or a state
   could not be read, the recording is rejected and not saved as a fixture.
@@ -42,9 +42,10 @@ from faults.inject import (  # noqa: E402
 
 from incident_copilot.agent.tools_registry import run_tool  # noqa: E402
 from incident_copilot.config import get_settings  # noqa: E402
+from incident_copilot.mcp_server.backends.jaeger import fetch_spans, frozen_traces  # noqa: E402
 from incident_copilot.mcp_server.backends.prometheus import frozen_prometheus  # noqa: E402
 from incident_copilot.replay.lock import recording_lock  # noqa: E402
-from incident_copilot.replay.store import FIXTURES_DIR, SERVICES  # noqa: E402
+from incident_copilot.replay.store import FIXTURES_DIR, SERVICES, pack_spans  # noqa: E402
 
 REJECTED_DIR = Path("evals/results/rejected")
 PROM = get_settings().prometheus_url
@@ -193,7 +194,9 @@ class ShopControl:
 
 
 def reset_cluster() -> None:
-    """New shop pods, an empty Prometheus, and no old events."""
+    """New shop pods, an empty Prometheus and Jaeger, and no old events."""
+    kubectl("rollout", "restart", "deploy/jaeger", "-n", "observability")
+    kubectl("rollout", "status", "deploy/jaeger", "-n", "observability", "--timeout=180s")
     kubectl("rollout", "restart", "deploy", "-n", NAMESPACE)
     kubectl("rollout", "restart", "deploy/prometheus", "-n", "observability")
     for name in (*SERVICES, "loadgen"):
@@ -270,6 +273,23 @@ def capture(at: float) -> dict[str, Any]:
     return {"logs": logs, "events": events, "live_answers": live}
 
 
+def capture_traces(start: float, end: float, at: float) -> tuple[bytes, dict[str, Any]]:
+    """Every user request from Jaeger, plus live answers at `at` to prove the replay is faithful.
+
+    All user traffic enters through the frontend, so its traces contain every service.
+    """
+    spans = fetch_spans("frontend", start, end)
+    first = min((s.start_us for s in spans), default=0) / 1e6
+    seen = {s.service for s in spans}
+    if not seen >= set(SERVICES) or first > start + MAX_GAP_S:
+        raise RuntimeError(f"traces are incomplete: services={sorted(seen)}, first at {first:.0f}")
+    with frozen_traces(at):
+        live = {f"traces:{s}": run_tool("search_traces", {"service": s}) for s in SERVICES}
+    if broken := [k for k, v in live.items() if "error" in v]:
+        raise RuntimeError(f"trace capture failed for {broken}: {live[broken[0]]['error']}")
+    return pack_spans(spans), live
+
+
 # --- one recording ---
 
 
@@ -295,6 +315,7 @@ def record(scenario_id: str, healthy_s: float, fault_s: float, recovery_s: float
 
     captured: dict[str, Any] = {}
     at = 0.0
+    traces = b""
     error = ""
     try:
         say(f"{scenario_id}: resetting shop and Prometheus")
@@ -312,6 +333,10 @@ def record(scenario_id: str, healthy_s: float, fault_s: float, recovery_s: float
         record_ground_truth(sc, "clear")
         say(f"{scenario_id}: fault off, recovery period")
         watch("recovery", recovery_s)
+        time.sleep(10)  # services send their spans in batches
+        start, end = phases["healthy"][0], phases["recovery"][1]
+        traces, live = capture_traces(start, end, at)
+        captured["live_answers"] |= live
     except RejectedError:
         pass
     except Exception as exc:  # noqa: BLE001 - any failure rejects the recording, then cleans up
@@ -353,6 +378,7 @@ def record(scenario_id: str, healthy_s: float, fault_s: float, recovery_s: float
     if check["accepted"]:
         packed = gzip.compress(json.dumps(series, separators=(",", ":")).encode(), mtime=0)
         (folder / "metrics.json.gz").write_bytes(packed)
+        (folder / "traces.json.gz").write_bytes(traces)
     (folder / "recording.json").write_text(
         json.dumps(result, indent=1) + "\n", encoding="utf-8", newline="\n"
     )

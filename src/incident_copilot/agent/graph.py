@@ -16,7 +16,7 @@ from pydantic import ValidationError
 
 from ..llm.router import LLMRouter
 from .schemas import IncidentReport
-from .tools_registry import TOOL_SCHEMAS, run_tool
+from .tools_registry import TOOL_SCHEMAS, TRACE_TOOL_SCHEMA, run_tool
 
 MAX_TOOL_CALLS = 5
 _TOOL_RESULT_CHARS = 1500  # cap each tool result; the whole history is resent every call,
@@ -109,7 +109,10 @@ def build_graph(  # type: ignore[no-untyped-def]
     router: LLMRouter,
     tool_fn: Callable[..., dict[str, Any]] = run_tool,
     use_memory: bool = True,
+    use_traces: bool = False,
 ):
+    schemas = [*TOOL_SCHEMAS, TRACE_TOOL_SCHEMA] if use_traces else TOOL_SCHEMAS
+
     def triage(state: State) -> State:
         anomalies = tool_fn("detect_anomalies", {})
         alert = state["alert"]
@@ -128,7 +131,7 @@ def build_graph(  # type: ignore[no-untyped-def]
 
     def agent(state: State) -> State:
         # Investigation uses the small model (gpt-oss-20b); the report uses the large one.
-        resp = router.complete(state["messages"], tools=TOOL_SCHEMAS, tier="small")
+        resp = router.complete(state["messages"], tools=schemas, tier="small")
         state["messages"].append(_clean_assistant(resp.choices[0].message))
         return state
 

@@ -137,12 +137,19 @@ def test_shop_log_messages_do_not_mention_the_tests() -> None:
             assert not REVEALING.search(message), source
 
 
-@pytest.mark.parametrize("scenario_id", recorded_ids(ROOT / "evals/fixtures"))
-def test_saved_recordings_are_valid_and_reveal_nothing(scenario_id: str) -> None:
-    store = FixtureStore(scenario_id, ROOT / "evals/fixtures")
+RECORDINGS = [
+    (folder, sid)
+    for folder in ("evals/fixtures", "evals/archive/recordings-v1-v2")
+    for sid in recorded_ids(ROOT / folder)
+]
+
+
+@pytest.mark.parametrize(("folder", "scenario_id"), RECORDINGS)
+def test_saved_recordings_are_valid_and_reveal_nothing(folder: str, scenario_id: str) -> None:
+    store = FixtureStore(scenario_id, ROOT / folder)
     store.load()
     data = store.data
     check = check_samples(data["samples"], data["check"]["intended_fault"], data["phases"])
     assert check["accepted"], check["problems"]
-    seen = json.dumps([store.data["logs"], store.data["events"], store.alert_input()])
+    seen = json.dumps([store.data["logs"], store.data["events"], store.alert_input(), store._spans])
     assert not REVEALING.search(seen.replace("default", ""))

@@ -3,6 +3,7 @@
 A recording (evals/fixtures/<scenario>/) holds:
 - recording.json   the phases, the fault-state checks, every alert that fired, logs and events
 - metrics.json.gz  every raw metric sample from the recording's own Prometheus
+- traces.json.gz   every user request's spans from Jaeger (recordings from 2026-12-27 on)
 
 Metric tools are not looked up in a list of saved answers. The raw samples are loaded into a
 temporary Prometheus and the real tool code runs against it, so ANY query the agent writes
@@ -25,6 +26,7 @@ from typing import Any
 import httpx
 
 from ..agent.tools_registry import run_tool
+from ..mcp_server.backends.jaeger import Span, frozen_traces
 from ..mcp_server.backends.prometheus import frozen_prometheus
 
 FIXTURES_DIR = Path("evals/fixtures")
@@ -53,6 +55,30 @@ def to_openmetrics(series: list[dict[str, Any]], until: float) -> str:
     return "\n".join([*lines, "# EOF\n"])
 
 
+def pack_spans(spans: list[Span]) -> bytes:
+    """Compact, repeatable file: ids become small numbers, times are relative to the first span."""
+    spans = sorted(spans, key=lambda s: (s.start_us, s.trace, s.span))
+    base = spans[0].start_us if spans else 0
+    ids: dict[str, int] = {"": 0}
+    rows = [
+        [
+            *(ids.setdefault(i, len(ids)) for i in (s.trace, s.span, s.parent)),
+            *(s.service, s.operation, s.kind, s.start_us - base, s.duration_us, s.status, s.error),
+        ]
+        for s in spans
+    ]
+    text = json.dumps({"fields": Span._fields, "base_us": base, "spans": rows})
+    return gzip.compress(text.encode(), mtime=0)
+
+
+def unpack_spans(packed: bytes) -> list[Span]:
+    data = json.loads(gzip.decompress(packed))
+    return [
+        Span(str(t), str(s), str(p or ""), svc, op, kind, data["base_us"] + start, dur, status, err)
+        for t, s, p, svc, op, kind, start, dur, status, err in data["spans"]
+    ]
+
+
 class FixtureStore:
     def __init__(self, scenario_id: str, fixtures_dir: Path = FIXTURES_DIR) -> None:
         self.scenario_id = scenario_id
@@ -61,12 +87,15 @@ class FixtureStore:
         self.calls = 0
         self.misses = 0
         self._url = ""
+        self._spans: list[Span] | None = None
 
     def exists(self) -> bool:
         return (self.dir / "recording.json").exists()
 
     def load(self) -> None:
         self.data = json.loads((self.dir / "recording.json").read_text(encoding="utf-8"))
+        traces = self.dir / "traces.json.gz"
+        self._spans = unpack_spans(traces.read_bytes()) if traces.exists() else None
 
     @property
     def investigated_at(self) -> float:
@@ -125,6 +154,9 @@ class FixtureStore:
             if not self._url:
                 raise RuntimeError("metric replay needs `with store.serving()`")
             with frozen_prometheus(self._url, self.investigated_at):
+                return run_tool(name, args)
+        if name == "search_traces" and self._spans is not None:
+            with frozen_traces(self.investigated_at, self._spans):
                 return run_tool(name, args)
         if name == "pod_logs" and args.get("service") in SERVICES:
             return self._logs(**args)

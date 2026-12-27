@@ -4,8 +4,8 @@
     uv run python evals/check_recordings.py --no-replay  # skip the live/replay comparison
 
 The verdict is recomputed here from the raw samples; the stored verdict is not trusted.
-Replay check: at recording time six metric answers were taken from the live Prometheus. The
-same six calls are made against the replayed data, and every value must be identical.
+Replay check: at recording time answers were taken from the live Prometheus and
+Jaeger. The same calls are made against the replayed data, and every value must be identical.
 """
 
 from __future__ import annotations
@@ -23,6 +23,8 @@ def _replay_matches(store: FixtureStore) -> str:
     with store.serving() as call:
         again = {"detect_anomalies": call("detect_anomalies", {})}
         again |= {s: call("service_health", {"service": s}) for s in SERVICES}
+        traced = [s for s in SERVICES if f"traces:{s}" in live]
+        again |= {f"traces:{s}": call("search_traces", {"service": s}) for s in traced}
     wrong = [name for name in live if again[name] != live[name]]
     for name in wrong:
         print(f"  {store.scenario_id} {name}\n    live   {live[name]}\n    replay {again[name]}")

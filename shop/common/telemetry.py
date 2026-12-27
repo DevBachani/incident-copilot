@@ -29,5 +29,9 @@ def setup_telemetry(app: FastAPI, service_name: str) -> None:
         provider.add_span_processor(BatchSpanProcessor(OTLPSpanExporter()))
 
     trace.set_tracer_provider(provider)
-    FastAPIInstrumentor.instrument_app(app)
+    # Trace user requests only. Probes and scrapes would fill Jaeger's small memory, and
+    # per-message send/receive spans triple the number of spans without adding information.
+    FastAPIInstrumentor.instrument_app(
+        app, excluded_urls="healthz,metrics,admin", exclude_spans=["send", "receive"]
+    )
     HTTPXClientInstrumentor().instrument()

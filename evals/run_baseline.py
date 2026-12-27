@@ -1,6 +1,9 @@
 """Compare all evaluation versions with simple methods that use no AI model.
 
     uv run python evals/run_baseline.py        (needs Docker, no cluster, no LLM)
+    uv run python evals/run_baseline.py --recordings evals/archive/recordings-v1-v2
+
+Only evaluations measured on exactly these recordings are shown.
 
 Three separate questions:
 - Detection: did any Prometheus alert fire for the fault? This measures the alert rules,
@@ -18,6 +21,7 @@ Baselines, on the same recordings:
 
 from __future__ import annotations
 
+import argparse
 import json
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -26,7 +30,7 @@ from typing import Any
 import yaml
 from scorers import wilson_interval
 
-from incident_copilot.replay.store import FixtureStore, recorded_ids
+from incident_copilot.replay.store import FIXTURES_DIR, FixtureStore, recorded_ids
 
 REPORTS = Path("evals/reports")
 CONSTANT_TYPE = "application_error"
@@ -87,7 +91,10 @@ def _table(title: str, methods: dict[str, dict[str, list[Row]]], ids: list[str])
 
 
 def main() -> None:
-    stores = [FixtureStore(sid) for sid in recorded_ids()]
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--recordings", type=Path, default=FIXTURES_DIR)
+    folder = parser.parse_args().recordings
+    stores = [FixtureStore(sid, folder) for sid in recorded_ids(folder)]
     for store in stores:
         store.load()
     with ThreadPoolExecutor(2) as pool:
@@ -97,11 +104,11 @@ def main() -> None:
 
     methods: dict[str, dict[str, list[Row]]] = {}
     answers: dict[str, dict[str, str]] = {}
-    for path in sorted(REPORTS.glob("v*.json")):
+    for path in sorted(REPORTS.glob("v*.json"), key=lambda p: p.stem):
         runs = json.loads(path.read_text(encoding="utf-8"))["runs"]
-        for sid, rows in runs.items():
-            if any(r["recorded_at"] != recorded_at[sid] for r in rows):
-                raise SystemExit(f"{path.name} was measured on a different recording of {sid}")
+        if {r["recorded_at"] for rows in runs.values() for r in rows} != set(recorded_at.values()):
+            print(f"{path.stem}: measured on other recordings, not shown\n")
+            continue
         methods[f"**Agent {path.stem}**"] = runs
         answers[path.stem] = {
             sid: ", ".join(

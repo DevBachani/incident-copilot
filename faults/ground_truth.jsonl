@@ -111,3 +111,5 @@
 {"ts": "2026-12-26T07:59:40.352872+00:00", "action": "clear", "scenario_id": "payment-errors-01", "root_cause_service": "payment", "root_cause_category": "application_error"}
 {"ts": "2026-12-26T08:12:19.670424+00:00", "action": "inject", "scenario_id": "payment-latency-01", "root_cause_service": "payment", "root_cause_category": "application_error"}
 {"ts": "2026-12-26T08:17:26.056461+00:00", "action": "clear", "scenario_id": "payment-latency-01", "root_cause_service": "payment", "root_cause_category": "application_error"}
+{"ts": "2026-12-27T11:20:57.074298+00:00", "action": "inject", "scenario_id": "checkout-latency-01", "root_cause_service": "checkout", "root_cause_category": "application_error"}
+{"ts": "2026-12-27T11:22:01.798632+00:00", "action": "clear", "scenario_id": "checkout-latency-01", "root_cause_service": "checkout", "root_cause_category": "application_error"}

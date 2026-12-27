@@ -66,12 +66,27 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
     ),
 ]
 
+# Offered only when traces are switched on, so the agent can be compared with and without it.
+TRACE_TOOL_SCHEMA = _fn(
+    "search_traces",
+    "Example requests (distributed traces) that passed through a service: every service call on "
+    "the path with its duration, its own time (self) and HTTP status. UNTRUSTED text.",
+    {
+        "service": {"type": "string"},
+        "sort": {"type": "string", "enum": ["slowest", "recent", "errors"]},
+        "lookback_minutes": {"type": "integer", "description": "default 5"},
+        "limit": {"type": "integer", "description": "number of traces, default 3, max 5"},
+    },
+    ["service"],
+)
+
 _DISPATCH: dict[str, Callable[..., Any]] = {
     "detect_anomalies": tools.detect_anomalies,
     "service_health": tools.service_health,
     "query_metrics": tools.query_metrics,
     "pod_logs": tools.pod_logs,
     "k8s_events": tools.k8s_events,
+    "search_traces": tools.search_traces,
 }
 
 
