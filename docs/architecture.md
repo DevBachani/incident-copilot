@@ -100,7 +100,8 @@ flowchart LR
 - **Record/replay.** Raw metric samples are replayed in a temporary Prometheus, so any query the
   agent writes gets its real answer. The clock is frozen at the start of the investigation.
 - **Clean memory in evaluation.** Each run uses a separate database, reset first, with saving off.
-- **LLM fallback.** Groq first, then OpenRouter, so a free-tier limit slows a run down.
+- **LLM fallback.** Groq first, then OpenRouter, so a free-tier limit slows a run down. The evaluation
+  turns the fallback off and waits, so every score comes from one model.
 - **Approval first.** No repair runs without an approval record.
 - **Baselines.** The agent is compared with repeating the first alert and with statistics alone.
 

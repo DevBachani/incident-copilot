@@ -1,38 +1,74 @@
 # Evaluation
 
-How often does the agent name the true cause of a fault? Measured on 2026-12-26 with **five
-injected faults**, three agent runs per recording. Five faults are far too few to show true accuracy.
+How often does the agent name the true cause of a fault? Measured on 2026-12-26 and 2026-12-27 with
+**five injected faults**, three agent runs per recording. Five faults are far too few to show true accuracy.
 
 ## Results
 
+Both versions used the same five recordings. Brackets are Wilson 95% intervals. They treat all runs as
+independent. They are not: there are only five different faults, so the real uncertainty is larger.
+
+### Detection: did an alert fire?
+
+This measures the alert rules, not the agent. An alert fired for **3 of 5** faults. None fired for
+cart-cpu-01 and catalog-baddata-01.
+
+### Diagnosis: the three faults with an alert
+
 | Method | First answer: service | First answer: service + fault type | Top 3: service |
 |---|---|---|---|
-| **Agent** (15 runs) | **40%** (20%-64%) | **27%** (11%-52%) | 47% (25%-70%) |
-| Repeat the first alert | 40% (12%-77%) | - | 40% (12%-77%) |
-| Statistics step alone | 40% (12%-77%) | - | 60% (23%-88%) |
+| **Agent v2** | 6/9 = 67% (35%-88%) | 3/9 = 33% (12%-65%) | 7/9 = 78% (45%-94%) |
+| Agent v1 | 6/9 = 67% (35%-88%) | 4/9 = 44% (19%-73%) | 7/9 = 78% (45%-94%) |
+| First alert + `application_error` | 2/3 = 67% (21%-94%) | 2/3 = 67% (21%-94%) | 2/3 = 67% (21%-94%) |
+| First alert | 2/3 = 67% (21%-94%) | - | 2/3 = 67% (21%-94%) |
+| Statistics step alone | 2/3 = 67% (21%-94%) | - | 3/3 = 100% (44%-100%) |
 | Random guess | 20% | - | 60% |
 
-Brackets are Wilson 95% intervals. They treat all 15 runs as independent. They are not: there are
-only five different faults, so the real uncertainty is larger.
+### Overall: all five faults
 
-**Reading:** on this data the agent is no better than repeating the first alert at finding the
-service. Its top-3 score is below a random guess. What it adds is a fault type, right in 4 of 15 runs.
+| Method | First answer: service | First answer: service + fault type | Top 3: service |
+|---|---|---|---|
+| **Agent v2** | 6/15 = 40% (20%-64%) | 3/15 = 20% (7%-45%) | 7/15 = 47% (25%-70%) |
+| Agent v1 | 6/15 = 40% (20%-64%) | 4/15 = 27% (11%-52%) | 7/15 = 47% (25%-70%) |
+| First alert + `application_error` | 2/5 = 40% (12%-77%) | 2/5 = 40% (12%-77%) | 2/5 = 40% (12%-77%) |
+| First alert | 2/5 = 40% (12%-77%) | - | 2/5 = 40% (12%-77%) |
+| Statistics step alone | 2/5 = 40% (12%-77%) | - | 3/5 = 60% (23%-88%) |
+| Random guess | 20% | - | 60% |
 
-| Fault | True cause | Alerts that fired, in order | Statistics ranking | Agent's three first answers |
-|---|---|---|---|---|
-| cart-cpu-01 | cart / resource_exhaustion | none | nothing flagged | no incident, 3 times |
-| catalog-baddata-01 | catalog / application_error | none | nothing flagged | no incident, 3 times |
-| checkout-latency-01 | checkout / application_error | checkout, frontend | checkout, frontend, catalog | checkout / config_error; checkout / dependency_failure; payment / dependency_failure |
-| payment-errors-01 | payment / application_error | payment | checkout, frontend, payment, catalog | payment / application_error, 3 times |
-| payment-latency-01 | payment / application_error | checkout, payment, frontend | payment, checkout, frontend, cart | database / dependency_failure; payment / application_error; unknown / dependency_failure |
+**Reading:** the agent finds the service as often as repeating the first alert. For service + fault
+type it scores below the rule that always says `application_error`. That rule benefits from the test
+set: four of the five faults have that type. The gap between v1 and v2 is one run, which shows nothing.
 
-Other measurements: recommended action acceptable in 27% of runs; correct service and type in the
-top 3 in every run for 1 of 5 faults; median 7,347 tokens and 43.5 s per run; 0 of 90 tool calls
-without recorded data. All runs, with full reports: [`evals/reports/2026-12-26.json`](../evals/reports/2026-12-26.json).
+### Answers per fault
+
+| Fault | True cause | Alerts, in order | Statistics ranking | Agent v1 | Agent v2 |
+|---|---|---|---|---|---|
+| cart-cpu-01 | cart / resource_exhaustion | none | nothing flagged | no incident, 3 times | no incident, twice; payment / application_error |
+| catalog-baddata-01 | catalog / application_error | none | nothing flagged | no incident, 3 times | no incident, 3 times |
+| checkout-latency-01 | checkout / application_error | checkout, frontend | checkout, frontend, catalog | checkout / config_error; checkout / dependency_failure; payment / dependency_failure | checkout / resource_exhaustion, twice; payment / dependency_failure |
+| payment-errors-01 | payment / application_error | payment | checkout, frontend, payment, catalog | payment / application_error, 3 times | payment / application_error, 3 times |
+| payment-latency-01 | payment / application_error | checkout, payment, frontend | payment, checkout, frontend, cart | database / dependency_failure; payment / application_error; unknown / dependency_failure | database / dependency_failure; checkout / resource_exhaustion; payment / dependency_failure |
+
+### What changed from v1 to v2
+
+| | v1 | v2 |
+|---|---|---|
+| Models | gpt-oss-20b to investigate, gpt-oss-120b for the report, OpenRouter Nemotron as fallback | gpt-oss-120b only, no fallback |
+| Rate limits | switch to the fallback model | wait and retry; a run that still fails is reported and scored as wrong |
+| Text when no alert fired | "No Prometheus alert fired. This is a routine check." | "No Prometheus alert has fired." |
+| Failed runs | 0 | 0 |
+| Recommended action acceptable | 27% | 20% |
+| Median tokens per run | 7,347 | 7,518 |
+| Tool calls without recorded data | 0 of 90 | 0 of 90 |
+
+Three things changed together, so a difference cannot be traced to one of them. The last v2 run was
+done a day after the others, because the daily limit of the free tier was reached.
+
+All runs, with full reports: [`v1.json`](../evals/reports/v1.json), [`v2.json`](../evals/reports/v2.json).
 
 ## Before and after
 
-| | Before (invalid) | After |
+| | Before (invalid) | After (v1) |
 |---|---|---|
 | Agent, first answer: service | 40% (2 of 5) | 40% (6 of 15) |
 | Agent, first answer: service + type | 20% (1 of 5) | 27% (4 of 15) |
@@ -61,12 +97,11 @@ the answer, and each fault was run once. The change does not show that the agent
 ## Limitations
 
 - **Five injected faults in a small demo shop.** Real incidents are messier.
-- **The "no alert" wording may matter.** The agent is told "No Prometheus alert fired. This is a
-  routine check." That may push it towards "no incident" for the two faults without alerts.
-- **Mixed models.** 14 of 87 model calls, spread over 9 of the 15 runs, used the fallback model
-  (OpenRouter Nemotron) because Groq hit a rate limit or returned unreadable output. All final reports
-  came from Groq gpt-oss-120b.
-- **Fault types overlap.** The tests count an injected delay as `application_error`, while a person
-  could reasonably say `config_error`. The scoring was not relaxed for this.
+- **v1 only: mixed models.** 14 of 87 model calls, spread over 9 of the 15 runs, used the fallback model.
+- **v1 only: leading text.** "This is a routine check" may have pushed the agent towards "no incident".
+  With neutral text, it still said so in 5 of 6 runs without an alert.
+- **The fault types have no definitions.** The project only lists their names. An injected delay is
+  labelled `application_error`, but nothing in the metrics or logs separates it from a bad config, a bad
+  deploy or exhausted resources. The labels and the scoring were not changed.
 
 Reproduce: `make check-recordings`, `make eval K=3`, `make baseline`.

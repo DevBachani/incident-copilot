@@ -20,7 +20,7 @@ five-service demo shop. The accuracy numbers come from **only five faults**.
 | Alert → API | **The alert was sent by hand (curl)** in the one full live run. Alertmanager is configured to call the API, but that link was never tested |
 | Agent investigation | Works, live and on recordings |
 | Approval | **Sent by hand (curl)**, not by an independent person. The API does not verify who the approver is. Slack is not built |
-| Repair and check | Worked once live (a restart), with an earlier, weaker check. The current check is covered by automated tests, not by a live run |
+| Repair and check | Tested live in three cases (see below). For that test, the alert and the diagnosis were written directly into the database |
 | MCP server | Exists, but **the agent does not use it**. The agent calls the same tool functions directly |
 | Jaeger traces | The shop sends traces, but **the agent does not read them** |
 | Helm chart for the copilot | Passes lint and template checks. **It was never installed on a cluster** |
@@ -49,24 +49,34 @@ the service that alerted and the service that was repaired. It needs at least 20
 the last minute. No traffic or missing data counts as "not verified". An incident that is not
 verified stays open and is listed at `GET /incidents?status=needs_human`.
 
+Live test of the check (`scripts/live_repair_test.py`, 2026-12-26):
+
+| Case | Repair | Check result | Final status |
+|---|---|---|---|
+| Payment returns errors | Restart payment | Error rate 0% | `resolved` |
+| Checkout is slow | Restart payment (the wrong service) | Checkout still slow: p95 2.4 s, limit 1 s | `needs_human` |
+| Payment returns errors, no user traffic | Restart payment | Not verified: no request data | `needs_human` |
+
 ## Results
 
-**The agent does not beat simply repeating the first alert.** Measured on 2026-12-26: five recorded
-faults, three agent runs each.
+**The agent does not beat a simple rule that uses no AI.** Five recorded faults, three agent runs each.
+The rule names the service in the first alert and always says `application_error`.
 
 | Method | First answer: service | First answer: service + fault type | Top 3: service |
 |---|---|---|---|
-| **Agent** | **40%** (6 of 15) | **27%** (4 of 15) | 47% (7 of 15) |
-| Repeat the first alert | 40% (2 of 5) | - | 40% (2 of 5) |
+| **Agent v2** (one model) | **40%** (6 of 15) | **20%** (3 of 15) | 47% (7 of 15) |
+| Agent v1 (with a fallback model) | 40% (6 of 15) | 27% (4 of 15) | 47% (7 of 15) |
+| First alert + `application_error` | 40% (2 of 5) | **40%** (2 of 5) | 40% (2 of 5) |
 | Statistics step alone | 40% (2 of 5) | - | 60% (3 of 5) |
 | Random guess | 20% | - | **60%** |
 
 - **Only five faults.** The 95% interval for the agent's 40% is 20% to 64%, and the real uncertainty
   is larger, because three runs on one recording are not independent.
-- **Two faults fired no alert** (cart CPU and bad catalog data). The agent answered "no incident" in
-  all six of those runs. The alert thresholds were not changed to make them fire.
-- **On the three faults that did fire alerts,** the agent named the right service in 6 of 9 runs.
-  Repeating the first alert is right for 2 of those 3 faults.
+- **Detection:** an alert fired for three of the five faults. None fired for cart CPU and bad catalog
+  data, and the agent was wrong in every run on them. The alert thresholds were not changed.
+- **Diagnosis,** on the three faults with an alert: the agent named the right service in 6 of 9 runs
+  (v1 and v2). The simple rule is right for 2 of those 3 faults. That is the same rate.
+- **The fault types were never defined,** so some type answers scored as wrong are debatable.
 - **Top 3 is weak evidence.** Three random guesses out of five services are right 60% of the time.
 
 Per-fault answers and the method are in [`docs/eval-results.md`](docs/eval-results.md).
@@ -99,7 +109,7 @@ The old recordings are kept in [`evals/archive/`](evals/archive/invalid-2026-12-
 | Demo shop, faults and monitoring | `shop/`, `faults/`, `infra/` |
 | Packaging: Docker, Helm chart, GitHub Actions | `Dockerfile`, `helm/`, `.github/` |
 
-The LLM layer uses Groq and falls back to OpenRouter. More detail: [`docs/architecture.md`](docs/architecture.md).
+The LLM layer uses Groq and falls back to OpenRouter. The evaluation uses one Groq model with no fallback. More detail: [`docs/architecture.md`](docs/architecture.md).
 
 ## Quick start
 
