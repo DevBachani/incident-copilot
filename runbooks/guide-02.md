@@ -6,4 +6,3 @@ container's last output; `k8s_describe` for the memory limit vs usage.
 **Likely causes:** memory limit too low, a memory leak, or a bad config/env causing startup crash.
 **Safe fix:** if a bad deploy/config, roll back; if the limit is too low for real usage, raise it;
 a restart only helps temporarily for a leak.
-**Category:** resource_exhaustion / config_error

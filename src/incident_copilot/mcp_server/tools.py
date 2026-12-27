@@ -6,11 +6,12 @@ unit-testable and callable directly during development.
 
 from __future__ import annotations
 
-from typing import cast
+from typing import Literal, cast
 
 from ..config import get_settings
 from .anomaly.baseline import robust_zscore
 from .backends import k8s
+from .backends.jaeger import Span, recent_traces
 from .backends.prometheus import PrometheusClient
 from .schemas import (
     AnomalyItem,
@@ -20,7 +21,9 @@ from .schemas import (
     K8sEvents,
     MetricSummary,
     PodLog,
+    RecentTraffic,
     ServiceHealth,
+    TraceSearch,
 )
 
 _ERROR = 'shop_http_requests_total{{service="{s}",status=~"5.."}}'
@@ -58,6 +61,29 @@ def service_health(service: str, window: str = "5m") -> ServiceHealth:
         p95_latency_s=round(p95, 3) if p95 is not None else None,
         status=status,
         note=note,
+    )
+
+
+def recent_traffic(service: str, window: str = "1m") -> RecentTraffic:
+    """User requests only: health probes and metric scrapes must not pass for real traffic.
+
+    None means "no data", which callers must not treat as healthy.
+    """
+    pc = PrometheusClient()
+    user = f'service="{service}",path!~"/healthz|/metrics|/admin.*"'
+    total = pc.scalar(f"sum(increase(shop_http_requests_total{{{user}}}[{window}]))")
+    errors = pc.scalar(f'sum(increase(shop_http_requests_total{{{user},status=~"5.."}}[{window}]))')
+    p95 = pc.scalar(
+        "histogram_quantile(0.95, sum by (le)"
+        f"(rate(shop_http_request_duration_seconds_bucket{{{user}}}[{window}])))"
+    )
+    # A service that never failed has no 5xx series, so "absent" is 0 only if there was traffic.
+    error_rate = (errors or 0.0) / total if total else None
+    pages = f'shop_home_pages_total{{service="{service}"}}'
+    empty = f'shop_home_pages_total{{service="{service}",result="empty"}}'
+    share = pc.scalar(f"sum(increase({empty}[{window}])) / sum(increase({pages}[{window}]))")
+    return RecentTraffic(
+        requests=total, error_rate=error_rate, p95_latency_s=p95, empty_home_share=share
     )
 
 
@@ -125,9 +151,70 @@ def pod_logs(service: str, previous: bool = False, tail_lines: int = 40) -> PodL
     """Recent stdout/stderr for a service's pod (set previous=True for a crashed container)."""
     ns = get_settings().shop_namespace
     tail_lines = min(tail_lines, 100)  # token cap
-    pod, lines = k8s.read_pod_logs(ns, service, previous=previous, tail_lines=tail_lines)
+    # Requests to the shop's test controls would reveal the test, so they are never returned.
+    # Read extra lines first, so that removing them still leaves a full tail.
+    pod, raw = k8s.read_pod_logs(ns, service, previous=previous, tail_lines=tail_lines * 3)
+    lines = [line for line in raw if "/admin/" not in line][-tail_lines:]
     truncated = len(lines) >= tail_lines
     return PodLog(service=service, pod=pod, previous=previous, lines=lines, truncated=truncated)
+
+
+def search_traces(
+    service: str,
+    sort: Literal["slowest", "recent", "errors"] = "slowest",
+    lookback_minutes: int = 5,
+    limit: int = 3,
+) -> TraceSearch:
+    """Example requests that passed through a service, with the time spent in each service.
+
+    `self` is a service's own time: its duration minus the time it waited for calls it made.
+    """
+    if sort not in ("slowest", "recent", "errors"):
+        raise ValueError("sort must be slowest, recent or errors")
+    found = recent_traces(service, lookback_minutes * 60)
+    failed = [t for t in found if any(s.error for s in t)]
+
+    def order(trace: list[Span]) -> tuple[int, int]:
+        start = min(s.start_us for s in trace)
+        return (start if sort == "recent" else max(s.duration_us for s in trace), start)
+
+    chosen = sorted(failed if sort == "errors" else found, key=order, reverse=True)
+    return TraceSearch(
+        service=service,
+        lookback_minutes=lookback_minutes,
+        matched=len(found),
+        failed=len(failed),
+        traces=[_trace_lines(t) for t in chosen[: max(1, min(limit, 5))]],
+    )
+
+
+def _trace_lines(trace: list[Span]) -> list[str]:
+    ids = {s.span for s in trace}
+    children: dict[str, list[Span]] = {}
+    for span in sorted(trace, key=lambda s: s.start_us):
+        children.setdefault(span.parent if span.parent in ids else "", []).append(span)
+    lines: list[str] = []
+
+    def walk(span: Span, depth: int) -> None:
+        calls = children.get(span.span, [])
+        answered = span.kind == "client" and any(c.kind == "server" for c in calls)
+        if not answered:  # a call that was answered is shown once, by the service that handled it
+            waited, until = 0, span.start_us
+            for c in calls:  # calls that overlap in time are not counted twice
+                waited += max(0, min(c.end_us, span.end_us) - max(c.start_us, until))
+                until = max(until, c.end_us)
+            own = f" (self {(span.duration_us - waited) / 1000:.0f}ms)"
+            lines.append(
+                f"{'  ' * depth}{span.service} {'call ' * (span.kind == 'client')}{span.operation}"
+                f" {span.duration_us / 1000:.0f}ms{own * (span.kind == 'server')}"
+                f" {span.status or 'no response'}{' ERROR' * span.error}"
+            )
+        for c in calls:
+            walk(c, depth + (not answered))
+
+    for root in children.get("", []):
+        walk(root, 0)
+    return lines
 
 
 def k8s_events(limit: int = 20) -> K8sEvents:

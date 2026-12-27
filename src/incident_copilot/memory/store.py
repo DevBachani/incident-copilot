@@ -6,7 +6,6 @@ Postgres for the rows whose embeddings are closest (pgvector cosine distance).
 
 from __future__ import annotations
 
-import re
 from pathlib import Path
 from typing import Any
 
@@ -18,10 +17,17 @@ from .embeddings import embed, embed_one
 
 RUNBOOKS_DIR = Path("runbooks")
 
+_read_only = False
 
-def _category(text: str) -> str | None:
-    match = re.search(r"\*\*Category:\*\*\s*(.+)", text)
-    return match.group(1).strip() if match else None
+
+class MemoryReadOnlyError(RuntimeError):
+    pass
+
+
+def set_read_only(value: bool) -> None:
+    """Evaluation turns this on, so that no run can save an incident for a later run."""
+    global _read_only
+    _read_only = value
 
 
 def ingest_runbooks(directory: Path = RUNBOOKS_DIR) -> int:
@@ -38,7 +44,6 @@ def ingest_runbooks(directory: Path = RUNBOOKS_DIR) -> int:
                     kind="runbook",
                     source=file.name,
                     text=body,
-                    category=_category(body),
                     embedding=vector,
                 )
             )
@@ -47,6 +52,8 @@ def ingest_runbooks(directory: Path = RUNBOOKS_DIR) -> int:
 
 def store_incident(incident_id: int, summary: str, service: str, category: str) -> None:
     """Remember a resolved incident so future ones can retrieve it."""
+    if _read_only:
+        raise MemoryReadOnlyError("saving incidents is off during evaluation")
     vector = embed_one(f"{service} {category}: {summary}")
     with session_scope() as session:
         session.add(

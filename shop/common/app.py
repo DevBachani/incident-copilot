@@ -42,6 +42,7 @@ def create_app(service_name: str) -> FastAPI:
     # Per-app registry: each service process exposes only its own metrics,
     # and importing several services in one process can't collide.
     registry = CollectorRegistry()
+    app.state.registry = registry  # so a service can add its own metrics
     requests_total = Counter(
         "shop_http_requests_total",
         "HTTP requests",
@@ -60,17 +61,20 @@ def create_app(service_name: str) -> FastAPI:
         path = request.url.path
         faultable = path not in _INFRA_PATHS and not path.startswith("/admin")
 
+        # Start before the injected delay, so a slow service shows as slow in its OWN metric.
+        start = time.perf_counter()
         if faultable:
             delay = state.total_delay_s()
             if delay:
                 await asyncio.sleep(delay)
             if state.error_rate and random.random() < state.error_rate:
                 requests_total.labels(service_name, request.method, path, "500").inc()
-                log.warning("injected error on %s", path)
-                return JSONResponse({"detail": "injected fault"}, status_code=500)
+                log.error("unhandled error in %s %s", request.method, path)
+                return JSONResponse({"detail": "Internal Server Error"}, status_code=500)
 
-        start = time.perf_counter()
         response = await call_next(request)
+        if path.startswith("/admin"):
+            return response  # keep the test controls out of the metrics
         request_latency.labels(service_name, request.method, path).observe(
             time.perf_counter() - start
         )

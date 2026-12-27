@@ -8,6 +8,7 @@ from shop.common.app import create_app
 
 app = create_app("cart")
 
+MAX_ITEMS = 20
 _carts: dict[str, list[dict]] = {}
 
 
@@ -18,5 +19,7 @@ def get_cart(cart_id: str) -> dict:
 
 @app.post("/cart/{cart_id}")
 def add_item(cart_id: str, item: dict = Body(default={})) -> dict:
-    _carts.setdefault(cart_id, []).append(item)
+    # Keep only recent items: the load generator reuses one cart, which would otherwise grow
+    # without limit and make every service slower the longer the shop runs.
+    _carts[cart_id] = [*_carts.get(cart_id, []), item][-MAX_ITEMS:]
     return {"id": cart_id, "items": _carts[cart_id]}

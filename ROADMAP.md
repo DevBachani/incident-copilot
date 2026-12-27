@@ -1,5 +1,7 @@
 # Incident Copilot — Finish-First Build Roadmap
 
+> **This is the original plan, not a status report.** For what works today, see the [README](README.md).
+
 > **Framing (read this first, repeat it in interviews):**
 > This is a **rigorously evaluated demonstration of agent engineering** — not a production incident tool.
 > The commercial category is mature (Resolve AI, Cleric, Datadog Bits AI SRE, PagerDuty SRE Agent, incident.io).

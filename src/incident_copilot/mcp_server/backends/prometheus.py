@@ -7,6 +7,9 @@ free-tier token budget.
 from __future__ import annotations
 
 import time
+from collections.abc import Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from typing import Any
 
 import httpx
@@ -14,14 +17,34 @@ import httpx
 from ...config import get_settings
 from ..schemas import SeriesSummary, Trend
 
+# (base URL, fixed "now") while replaying a recording; None = the live server, real time.
+_frozen: ContextVar[tuple[str, float] | None] = ContextVar("frozen_prometheus", default=None)
+
+
+@contextmanager
+def frozen_prometheus(base_url: str, now: float) -> Iterator[None]:
+    """Make every query in this context use `base_url` as if the time were `now`."""
+    token = _frozen.set((base_url, now))
+    try:
+        yield
+    finally:
+        _frozen.reset(token)
+
 
 class PrometheusClient:
     def __init__(self, base_url: str | None = None, timeout: float = 15.0) -> None:
-        self.base = (base_url or get_settings().prometheus_url).rstrip("/")
+        frozen = _frozen.get()
+        self.now = frozen[1] if frozen else None
+        self.base = (base_url or (frozen[0] if frozen else get_settings().prometheus_url)).rstrip(
+            "/"
+        )
         self.timeout = timeout
 
     def _instant(self, expr: str) -> list[dict[str, Any]]:
-        resp = httpx.get(f"{self.base}/api/v1/query", params={"query": expr}, timeout=self.timeout)
+        params: dict[str, Any] = {"query": expr}
+        if self.now is not None:
+            params["time"] = self.now
+        resp = httpx.get(f"{self.base}/api/v1/query", params=params, timeout=self.timeout)
         resp.raise_for_status()
         result: list[dict[str, Any]] = resp.json()["data"]["result"]
         return result
@@ -40,7 +63,7 @@ class PrometheusClient:
     def range_summaries(
         self, expr: str, minutes: int = 15, step: str = "30s", max_series: int = 8
     ) -> tuple[list[SeriesSummary], bool]:
-        end = time.time()
+        end = self.now if self.now is not None else time.time()
         start = end - minutes * 60
         resp = httpx.get(
             f"{self.base}/api/v1/query_range",
@@ -76,7 +99,7 @@ class PrometheusClient:
         self, expr: str, minutes: int = 30, step: str = "30s", max_series: int = 12
     ) -> dict[str, list[float]]:
         """Raw per-series values (for the anomaly detector; not exposed to the model)."""
-        end = time.time()
+        end = self.now if self.now is not None else time.time()
         start = end - minutes * 60
         resp = httpx.get(
             f"{self.base}/api/v1/query_range",

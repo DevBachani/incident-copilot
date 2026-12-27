@@ -11,6 +11,18 @@ permissions:
 jobs:
   lint-type-test:
     runs-on: ubuntu-latest
+    env:
+      REQUIRE_POSTGRES: "1"   # the evaluation-memory tests must run here, not be skipped
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: incident_copilot
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s
+          --health-timeout 3s --health-retries 10
     steps:
       # TODO (M7 hardening): pin these actions to full commit SHAs; Dependabot will update them.
       - uses: actions/checkout@v4

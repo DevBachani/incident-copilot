@@ -1,0 +1,98 @@
+{
+  "aggregate": {
+    "runs": 5,
+    "scenarios": 5,
+    "top1": [
+      0.2,
+      0.036,
+      0.624
+    ],
+    "top3": [
+      0.6,
+      0.231,
+      0.882
+    ],
+    "service_top1": [
+      0.4,
+      0.118,
+      0.769
+    ],
+    "service_top3": [
+      0.8,
+      0.376,
+      0.964
+    ],
+    "action_rate": 0.4,
+    "passk_scenarios": "3/5",
+    "median_tokens": 7218,
+    "median_seconds": 97.6,
+    "mean_fixture_miss_rate": 0.233
+  },
+  "progress": {
+    "cart-cpu-01": [
+      {
+        "top1": false,
+        "top3": true,
+        "service_top1": true,
+        "service_top3": true,
+        "action": false,
+        "miss_rate": 0.667,
+        "tokens": 6272,
+        "seconds": 18.8,
+        "model": "groq/openai/gpt-oss-120b"
+      }
+    ],
+    "catalog-baddata-01": [
+      {
+        "top1": false,
+        "top3": false,
+        "service_top1": false,
+        "service_top3": true,
+        "action": true,
+        "miss_rate": 0.167,
+        "tokens": 7218,
+        "seconds": 19.7,
+        "model": "groq/openai/gpt-oss-120b"
+      }
+    ],
+    "checkout-latency-01": [
+      {
+        "top1": false,
+        "top3": true,
+        "service_top1": false,
+        "service_top3": true,
+        "action": false,
+        "miss_rate": 0.333,
+        "tokens": 6540,
+        "seconds": 97.6,
+        "model": "groq/openai/gpt-oss-120b"
+      }
+    ],
+    "payment-errors-01": [
+      {
+        "top1": true,
+        "top3": true,
+        "service_top1": true,
+        "service_top3": true,
+        "action": true,
+        "miss_rate": 0.0,
+        "tokens": 7996,
+        "seconds": 391.1,
+        "model": "groq/openai/gpt-oss-120b"
+      }
+    ],
+    "payment-latency-01": [
+      {
+        "top1": false,
+        "top3": false,
+        "service_top1": false,
+        "service_top3": false,
+        "action": false,
+        "miss_rate": 0.0,
+        "tokens": 8359,
+        "seconds": 397.8,
+        "model": "groq/openai/gpt-oss-120b"
+      }
+    ]
+  }
+}

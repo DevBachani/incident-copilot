@@ -1,0 +1,1881 @@
+{
+ "scenario_id": "checkout-latency-01",
+ "investigated_at": 1798270915.396,
+ "phases": {
+  "healthy": [
+   1798270130.3640854,
+   1798270611.477061
+  ],
+  "fault": [
+   1798270611.632423,
+   1798270916.757698
+  ],
+  "recovery": [
+   1798270916.90201,
+   1798271160.2292204
+  ]
+ },
+ "check": {
+  "accepted": true,
+  "intended_fault": {
+   "checkout.latency_ms": 1500
+  },
+  "phases": {
+   "healthy": {
+    "checks": 94,
+    "as_expected": 94,
+    "longest_gap_s": 5.5,
+    "active_at_start": {},
+    "active_at_end": {}
+   },
+   "fault": {
+    "checks": 59,
+    "as_expected": 59,
+    "longest_gap_s": 9.6,
+    "active_at_start": {
+     "checkout.latency_ms": 1500
+    },
+    "active_at_end": {
+     "checkout.latency_ms": 1500
+    }
+   },
+   "recovery": {
+    "checks": 48,
+    "as_expected": 48,
+    "longest_gap_s": 5.5,
+    "active_at_start": {},
+    "active_at_end": {}
+   }
+  },
+  "problems": []
+ },
+ "samples": [
+  {
+   "t": 1798270130.4,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270135.9,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270141.1,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270146.3,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270151.4,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270156.6,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270161.8,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270166.9,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270172.1,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270177.3,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270182.4,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270187.6,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270192.7,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270197.9,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270203.1,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270208.3,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270213.4,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270218.6,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270223.7,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270228.9,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270234.1,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270239.3,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270244.4,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270249.6,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270254.7,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270259.9,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270265.1,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270270.3,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270275.4,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270280.6,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270285.7,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270290.9,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270296.1,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270301.2,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270306.4,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270311.6,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270316.7,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270321.9,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270327.1,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270332.2,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270337.4,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270342.6,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270347.8,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270352.9,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270358.1,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270363.2,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270368.4,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270373.5,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270378.7,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270383.9,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270389.1,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270394.2,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270399.4,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270404.5,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270409.7,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270414.9,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270420.1,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270425.2,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270430.4,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270435.5,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270440.7,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270445.9,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270451.1,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270456.3,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270461.4,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270466.6,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270471.7,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270476.9,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270482.1,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270487.3,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270492.4,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270497.6,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270502.7,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270507.9,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270513.1,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270518.2,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270523.4,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270528.6,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270533.7,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270538.9,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270544.1,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270549.3,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270554.4,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270559.7,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270564.8,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270570.0,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270575.1,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270580.3,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270585.5,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270590.7,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270595.8,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270601.0,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270606.2,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270611.3,
+   "phase": "healthy",
+   "active": {}
+  },
+  {
+   "t": 1798270611.6,
+   "phase": "fault",
+   "active": {
+    "checkout.latency_ms": 1500
+   }
+  },
+  {
+   "t": 1798270616.8,
+   "phase": "fault",
+   "active": {
+    "checkout.latency_ms": 1500
+   }
+  },
+  {
+   "t": 1798270621.9,
+   "phase": "fault",
+   "active": {
+    "checkout.latency_ms": 1500
+   }
+  },
+  {
+   "t": 1798270627.1,
+   "phase": "fault",
+   "active": {
+    "checkout.latency_ms": 1500
+   }
+  },
+  {
+   "t": 1798270632.3,
+   "phase": "fault",
+   "active": {
+    "checkout.latency_ms": 1500
+   }
+  },
+  {
+   "t": 1798270637.5,
+   "phase": "fault",
+   "active": {
+    "checkout.latency_ms": 1500
+   }
+  },
+  {
+   "t": 1798270642.6,
+   "phase": "fault",
+   "active": {
+    "checkout.latency_ms": 1500
+   }
+  },
+  {
+   "t": 1798270647.8,
+   "phase": "fault",
+   "active": {
+    "checkout.latency_ms": 1500
+   }
+  },
+  {
+   "t": 1798270653.0,
+   "phase": "fault",
+   "active": {
+    "checkout.latency_ms": 1500
+   }
+  },
+  {
+   "t": 1798270658.2,
+   "phase": "fault",
+   "active": {
+    "checkout.latency_ms": 1500
+   }
+  },
+  {
+   "t": 1798270663.3,
+   "phase": "fault",
+   "active": {
+    "checkout.latency_ms": 1500
+   }
+  },
+  {
+   "t": 1798270668.5,
+   "phase": "fault",
+   "active": {
+    "checkout.latency_ms": 1500
+   }
+  },
+  {
+   "t": 1798270673.6,
+   "phase": "fault",
+   "active": {
+    "checkout.latency_ms": 1500
+   }
+  },
+  {
+   "t": 1798270678.8,
+   "phase": "fault",
+   "active": {
+    "checkout.latency_ms": 1500
+   }
+  },
+  {
+   "t": 1798270684.0,
+   "phase": "fault",
+   "active": {
+    "checkout.latency_ms": 1500
+   }
+  },
+  {
+   "t": 1798270689.2,
+   "phase": "fault",
+   "active": {
+    "checkout.latency_ms": 1500
+   }
+  },
+  {
+   "t": 1798270694.3,
+   "phase": "fault",
+   "active": {
+    "checkout.latency_ms": 1500
+   }
+  },
+  {
+   "t": 1798270699.5,
+   "phase": "fault",
+   "active": {
+    "checkout.latency_ms": 1500
+   }
+  },
+  {
+   "t": 1798270704.7,
+   "phase": "fault",
+   "active": {
+    "checkout.latency_ms": 1500
+   }
+  },
+  {
+   "t": 1798270709.9,
+   "phase": "fault",
+   "active": {
+    "checkout.latency_ms": 1500
+   }
+  },
+  {
+   "t": 1798270715.0,
+   "phase": "fault",
+   "active": {
+    "checkout.latency_ms": 1500
+   }
+  },
+  {
+   "t": 1798270720.2,
+   "phase": "fault",
+   "active": {
+    "checkout.latency_ms": 1500
+   }
+  },
+  {
+   "t": 1798270725.3,
+   "phase": "fault",
+   "active": {
+    "checkout.latency_ms": 1500
+   }
+  },
+  {
+   "t": 1798270730.5,
+   "phase": "fault",
+   "active": {
+    "checkout.latency_ms": 1500
+   }
+  },
+  {
+   "t": 1798270735.7,
+   "phase": "fault",
+   "active": {
+    "checkout.latency_ms": 1500
+   }
+  },
+  {
+   "t": 1798270740.9,
+   "phase": "fault",
+   "active": {
+    "checkout.latency_ms": 1500
+   }
+  },
+  {
+   "t": 1798270746.1,
+   "phase": "fault",
+   "active": {
+    "checkout.latency_ms": 1500
+   }
+  },
+  {
+   "t": 1798270751.2,
+   "phase": "fault",
+   "active": {
+    "checkout.latency_ms": 1500
+   }
+  },
+  {
+   "t": 1798270756.4,
+   "phase": "fault",
+   "active": {
+    "checkout.latency_ms": 1500
+   }
+  },
+  {
+   "t": 1798270761.5,
+   "phase": "fault",
+   "active": {
+    "checkout.latency_ms": 1500
+   }
+  },
+  {
+   "t": 1798270766.7,
+   "phase": "fault",
+   "active": {
+    "checkout.latency_ms": 1500
+   }
+  },
+  {
+   "t": 1798270771.9,
+   "phase": "fault",
+   "active": {
+    "checkout.latency_ms": 1500
+   }
+  },
+  {
+   "t": 1798270777.1,
+   "phase": "fault",
+   "active": {
+    "checkout.latency_ms": 1500
+   }
+  },
+  {
+   "t": 1798270782.2,
+   "phase": "fault",
+   "active": {
+    "checkout.latency_ms": 1500
+   }
+  },
+  {
+   "t": 1798270787.4,
+   "phase": "fault",
+   "active": {
+    "checkout.latency_ms": 1500
+   }
+  },
+  {
+   "t": 1798270792.5,
+   "phase": "fault",
+   "active": {
+    "checkout.latency_ms": 1500
+   }
+  },
+  {
+   "t": 1798270797.7,
+   "phase": "fault",
+   "active": {
+    "checkout.latency_ms": 1500
+   }
+  },
+  {
+   "t": 1798270802.9,
+   "phase": "fault",
+   "active": {
+    "checkout.latency_ms": 1500
+   }
+  },
+  {
+   "t": 1798270808.1,
+   "phase": "fault",
+   "active": {
+    "checkout.latency_ms": 1500
+   }
+  },
+  {
+   "t": 1798270813.2,
+   "phase": "fault",
+   "active": {
+    "checkout.latency_ms": 1500
+   }
+  },
+  {
+   "t": 1798270818.4,
+   "phase": "fault",
+   "active": {
+    "checkout.latency_ms": 1500
+   }
+  },
+  {
+   "t": 1798270828.0,
+   "phase": "fault",
+   "active": {
+    "checkout.latency_ms": 1500
+   }
+  },
+  {
+   "t": 1798270837.6,
+   "phase": "fault",
+   "active": {
+    "checkout.latency_ms": 1500
+   }
+  },
+  {
+   "t": 1798270842.7,
+   "phase": "fault",
+   "active": {
+    "checkout.latency_ms": 1500
+   }
+  },
+  {
+   "t": 1798270847.9,
+   "phase": "fault",
+   "active": {
+    "checkout.latency_ms": 1500
+   }
+  },
+  {
+   "t": 1798270853.1,
+   "phase": "fault",
+   "active": {
+    "checkout.latency_ms": 1500
+   }
+  },
+  {
+   "t": 1798270858.3,
+   "phase": "fault",
+   "active": {
+    "checkout.latency_ms": 1500
+   }
+  },
+  {
+   "t": 1798270863.5,
+   "phase": "fault",
+   "active": {
+    "checkout.latency_ms": 1500
+   }
+  },
+  {
+   "t": 1798270868.7,
+   "phase": "fault",
+   "active": {
+    "checkout.latency_ms": 1500
+   }
+  },
+  {
+   "t": 1798270873.8,
+   "phase": "fault",
+   "active": {
+    "checkout.latency_ms": 1500
+   }
+  },
+  {
+   "t": 1798270879.0,
+   "phase": "fault",
+   "active": {
+    "checkout.latency_ms": 1500
+   }
+  },
+  {
+   "t": 1798270884.1,
+   "phase": "fault",
+   "active": {
+    "checkout.latency_ms": 1500
+   }
+  },
+  {
+   "t": 1798270889.3,
+   "phase": "fault",
+   "active": {
+    "checkout.latency_ms": 1500
+   }
+  },
+  {
+   "t": 1798270894.5,
+   "phase": "fault",
+   "active": {
+    "checkout.latency_ms": 1500
+   }
+  },
+  {
+   "t": 1798270899.7,
+   "phase": "fault",
+   "active": {
+    "checkout.latency_ms": 1500
+   }
+  },
+  {
+   "t": 1798270904.8,
+   "phase": "fault",
+   "active": {
+    "checkout.latency_ms": 1500
+   }
+  },
+  {
+   "t": 1798270910.0,
+   "phase": "fault",
+   "active": {
+    "checkout.latency_ms": 1500
+   }
+  },
+  {
+   "t": 1798270915.2,
+   "phase": "fault",
+   "active": {
+    "checkout.latency_ms": 1500
+   }
+  },
+  {
+   "t": 1798270916.6,
+   "phase": "fault",
+   "active": {
+    "checkout.latency_ms": 1500
+   }
+  },
+  {
+   "t": 1798270916.9,
+   "phase": "recovery",
+   "active": {}
+  },
+  {
+   "t": 1798270922.1,
+   "phase": "recovery",
+   "active": {}
+  },
+  {
+   "t": 1798270927.2,
+   "phase": "recovery",
+   "active": {}
+  },
+  {
+   "t": 1798270932.7,
+   "phase": "recovery",
+   "active": {}
+  },
+  {
+   "t": 1798270937.9,
+   "phase": "recovery",
+   "active": {}
+  },
+  {
+   "t": 1798270943.0,
+   "phase": "recovery",
+   "active": {}
+  },
+  {
+   "t": 1798270948.2,
+   "phase": "recovery",
+   "active": {}
+  },
+  {
+   "t": 1798270953.3,
+   "phase": "recovery",
+   "active": {}
+  },
+  {
+   "t": 1798270958.6,
+   "phase": "recovery",
+   "active": {}
+  },
+  {
+   "t": 1798270963.7,
+   "phase": "recovery",
+   "active": {}
+  },
+  {
+   "t": 1798270968.9,
+   "phase": "recovery",
+   "active": {}
+  },
+  {
+   "t": 1798270974.0,
+   "phase": "recovery",
+   "active": {}
+  },
+  {
+   "t": 1798270979.2,
+   "phase": "recovery",
+   "active": {}
+  },
+  {
+   "t": 1798270984.4,
+   "phase": "recovery",
+   "active": {}
+  },
+  {
+   "t": 1798270989.5,
+   "phase": "recovery",
+   "active": {}
+  },
+  {
+   "t": 1798270994.7,
+   "phase": "recovery",
+   "active": {}
+  },
+  {
+   "t": 1798270999.9,
+   "phase": "recovery",
+   "active": {}
+  },
+  {
+   "t": 1798271005.0,
+   "phase": "recovery",
+   "active": {}
+  },
+  {
+   "t": 1798271010.2,
+   "phase": "recovery",
+   "active": {}
+  },
+  {
+   "t": 1798271015.4,
+   "phase": "recovery",
+   "active": {}
+  },
+  {
+   "t": 1798271020.5,
+   "phase": "recovery",
+   "active": {}
+  },
+  {
+   "t": 1798271025.7,
+   "phase": "recovery",
+   "active": {}
+  },
+  {
+   "t": 1798271030.9,
+   "phase": "recovery",
+   "active": {}
+  },
+  {
+   "t": 1798271036.1,
+   "phase": "recovery",
+   "active": {}
+  },
+  {
+   "t": 1798271041.2,
+   "phase": "recovery",
+   "active": {}
+  },
+  {
+   "t": 1798271046.4,
+   "phase": "recovery",
+   "active": {}
+  },
+  {
+   "t": 1798271051.6,
+   "phase": "recovery",
+   "active": {}
+  },
+  {
+   "t": 1798271056.7,
+   "phase": "recovery",
+   "active": {}
+  },
+  {
+   "t": 1798271061.9,
+   "phase": "recovery",
+   "active": {}
+  },
+  {
+   "t": 1798271067.1,
+   "phase": "recovery",
+   "active": {}
+  },
+  {
+   "t": 1798271072.3,
+   "phase": "recovery",
+   "active": {}
+  },
+  {
+   "t": 1798271077.4,
+   "phase": "recovery",
+   "active": {}
+  },
+  {
+   "t": 1798271082.6,
+   "phase": "recovery",
+   "active": {}
+  },
+  {
+   "t": 1798271087.8,
+   "phase": "recovery",
+   "active": {}
+  },
+  {
+   "t": 1798271092.9,
+   "phase": "recovery",
+   "active": {}
+  },
+  {
+   "t": 1798271098.1,
+   "phase": "recovery",
+   "active": {}
+  },
+  {
+   "t": 1798271103.3,
+   "phase": "recovery",
+   "active": {}
+  },
+  {
+   "t": 1798271108.5,
+   "phase": "recovery",
+   "active": {}
+  },
+  {
+   "t": 1798271113.6,
+   "phase": "recovery",
+   "active": {}
+  },
+  {
+   "t": 1798271118.8,
+   "phase": "recovery",
+   "active": {}
+  },
+  {
+   "t": 1798271123.9,
+   "phase": "recovery",
+   "active": {}
+  },
+  {
+   "t": 1798271129.1,
+   "phase": "recovery",
+   "active": {}
+  },
+  {
+   "t": 1798271134.2,
+   "phase": "recovery",
+   "active": {}
+  },
+  {
+   "t": 1798271139.4,
+   "phase": "recovery",
+   "active": {}
+  },
+  {
+   "t": 1798271144.6,
+   "phase": "recovery",
+   "active": {}
+  },
+  {
+   "t": 1798271149.8,
+   "phase": "recovery",
+   "active": {}
+  },
+  {
+   "t": 1798271154.9,
+   "phase": "recovery",
+   "active": {}
+  },
+  {
+   "t": 1798271160.1,
+   "phase": "recovery",
+   "active": {}
+  }
+ ],
+ "alerts": [
+  {
+   "alertname": "HighLatencyP95",
+   "service": "checkout",
+   "symptom": "High p95 latency on checkout",
+   "severity": "warning",
+   "fired_at": "2026-12-26T07:39:43+00:00",
+   "fired_at_unix": 1798270783.368,
+   "last_firing_at_unix": 1798271143.368
+  },
+  {
+   "alertname": "HighLatencyP95",
+   "service": "frontend",
+   "symptom": "High p95 latency on frontend",
+   "severity": "warning",
+   "fired_at": "2026-12-26T07:40:58+00:00",
+   "fired_at_unix": 1798270858.368,
+   "last_firing_at_unix": 1798271098.368
+  }
+ ],
+ "logs": {
+  "frontend": {
+   "current": {
+    "service": "frontend",
+    "pod": "frontend-5dd975559f-dqgq7",
+    "previous": false,
+    "lines": [
+     "{\"ts\": \"2026-12-26T07:41:31\", \"level\": \"INFO\", \"service\": \"frontend\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://catalog:8000/products \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"dfb958d242c093c5bb6a7325a9b02af4\"}",
+     "INFO:     10.42.0.148:43156 - \"GET / HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:31\", \"level\": \"INFO\", \"service\": \"frontend\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://catalog:8000/products \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"67d228d6ade4cb8ebc0d5b2290288929\"}",
+     "INFO:     10.42.0.148:43156 - \"GET / HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:31\", \"level\": \"INFO\", \"service\": \"frontend\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: POST http://cart:8000/cart/demo \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"c8ccb665c0ed77077ae7d520b026e3df\"}",
+     "INFO:     10.42.0.1:46152 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:33\", \"level\": \"INFO\", \"service\": \"frontend\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: POST http://checkout:8000/checkout \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"c8ccb665c0ed77077ae7d520b026e3df\"}",
+     "INFO:     10.42.0.148:43156 - \"POST /buy HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:33\", \"level\": \"INFO\", \"service\": \"frontend\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://catalog:8000/products \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"caddea1ccac7c30a0c7580052f49f0ee\"}",
+     "INFO:     10.42.0.148:43156 - \"GET / HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:33\", \"level\": \"INFO\", \"service\": \"frontend\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: POST http://cart:8000/cart/demo \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"d7c6120e319446e69abc2f4ba55c417c\"}",
+     "{\"ts\": \"2026-12-26T07:41:35\", \"level\": \"INFO\", \"service\": \"frontend\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: POST http://checkout:8000/checkout \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"d7c6120e319446e69abc2f4ba55c417c\"}",
+     "INFO:     10.42.0.148:43156 - \"POST /buy HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:35\", \"level\": \"INFO\", \"service\": \"frontend\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://catalog:8000/products \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"36f0baa341f0ad24512bf788b4b9a228\"}",
+     "INFO:     10.42.0.148:43156 - \"GET / HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:35\", \"level\": \"INFO\", \"service\": \"frontend\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://catalog:8000/products \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"9a2695149f096a392457a65ee7b7c272\"}",
+     "INFO:     10.42.0.148:43156 - \"GET / HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:35\", \"level\": \"INFO\", \"service\": \"frontend\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://catalog:8000/products \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"7742d67318c51981018707bfe272883e\"}",
+     "INFO:     10.42.0.148:43156 - \"GET / HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:36\", \"level\": \"INFO\", \"service\": \"frontend\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://catalog:8000/products \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"5161024e3fd7d9a01929541a88450c8b\"}",
+     "INFO:     10.42.0.148:43156 - \"GET / HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:36\", \"level\": \"INFO\", \"service\": \"frontend\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: POST http://cart:8000/cart/demo \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"6cd7bcfe6a81bfe174e26aa614d0d8c3\"}",
+     "{\"ts\": \"2026-12-26T07:41:37\", \"level\": \"INFO\", \"service\": \"frontend\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: POST http://checkout:8000/checkout \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"6cd7bcfe6a81bfe174e26aa614d0d8c3\"}",
+     "INFO:     10.42.0.148:43156 - \"POST /buy HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:38\", \"level\": \"INFO\", \"service\": \"frontend\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://catalog:8000/products \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"19114206026c00d04be04acf1d02f2e8\"}",
+     "INFO:     10.42.0.148:43156 - \"GET / HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:38\", \"level\": \"INFO\", \"service\": \"frontend\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://catalog:8000/products \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"d33e9a9a62382b55ac833b8da783fbcf\"}",
+     "INFO:     10.42.0.148:43156 - \"GET / HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.1:59554 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:38\", \"level\": \"INFO\", \"service\": \"frontend\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://catalog:8000/products \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"47bf20e074dedd38d9bee6165c7c138d\"}",
+     "INFO:     10.42.0.148:43156 - \"GET / HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:38\", \"level\": \"INFO\", \"service\": \"frontend\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://catalog:8000/products \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"44b49adbb310d266f617c3ab16921ff9\"}",
+     "INFO:     10.42.0.148:43156 - \"GET / HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:38\", \"level\": \"INFO\", \"service\": \"frontend\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://catalog:8000/products \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"a4907baa4fbfd01b590eb7bc894e8ab1\"}",
+     "INFO:     10.42.0.148:43156 - \"GET / HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:39\", \"level\": \"INFO\", \"service\": \"frontend\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://catalog:8000/products \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"4429996d020580539cefb7bca75b82c5\"}",
+     "INFO:     10.42.0.148:43156 - \"GET / HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:39\", \"level\": \"INFO\", \"service\": \"frontend\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://catalog:8000/products \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"3fcc17e4eae30ec7b70095e69823e993\"}",
+     "INFO:     10.42.0.148:43156 - \"GET / HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.152:57802 - \"GET /metrics HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:39\", \"level\": \"INFO\", \"service\": \"frontend\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: POST http://cart:8000/cart/demo \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"70430b4f033060d505c16e8850897070\"}",
+     "{\"ts\": \"2026-12-26T07:41:41\", \"level\": \"INFO\", \"service\": \"frontend\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: POST http://checkout:8000/checkout \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"70430b4f033060d505c16e8850897070\"}",
+     "INFO:     10.42.0.148:43156 - \"POST /buy HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:41\", \"level\": \"INFO\", \"service\": \"frontend\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://catalog:8000/products \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"a4b96676089be9bac9cbb94af02453f4\"}",
+     "INFO:     10.42.0.148:43156 - \"GET / HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:41\", \"level\": \"INFO\", \"service\": \"frontend\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://catalog:8000/products \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"7c83da1e46e13f09c41a42032a934936\"}",
+     "INFO:     10.42.0.148:43156 - \"GET / HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:41\", \"level\": \"INFO\", \"service\": \"frontend\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: POST http://cart:8000/cart/demo \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"23d0265b44464cee47ff8e7d9dd9319e\"}",
+     "INFO:     10.42.0.1:59570 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:43\", \"level\": \"INFO\", \"service\": \"frontend\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: POST http://checkout:8000/checkout \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"23d0265b44464cee47ff8e7d9dd9319e\"}",
+     "INFO:     10.42.0.148:43156 - \"POST /buy HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:43\", \"level\": \"INFO\", \"service\": \"frontend\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://catalog:8000/products \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"61a17af0cd1584628f2d25fba6680852\"}",
+     "INFO:     10.42.0.148:43156 - \"GET / HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:43\", \"level\": \"INFO\", \"service\": \"frontend\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://catalog:8000/products \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"9bb85fc9a76358975d104f4dccfd7e94\"}",
+     "INFO:     10.42.0.148:43156 - \"GET / HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:44\", \"level\": \"INFO\", \"service\": \"frontend\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://catalog:8000/products \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"8e106f8583f8d362a717b27bc696d9fd\"}",
+     "INFO:     10.42.0.148:43156 - \"GET / HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:44\", \"level\": \"INFO\", \"service\": \"frontend\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://catalog:8000/products \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"e7d4b2fff5bcbbe04fc9f7036a18a735\"}",
+     "INFO:     10.42.0.148:43156 - \"GET / HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:44\", \"level\": \"INFO\", \"service\": \"frontend\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://catalog:8000/products \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"e5d4c799e7d4d91a9f8665a87d303ffe\"}",
+     "INFO:     10.42.0.148:43156 - \"GET / HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:44\", \"level\": \"INFO\", \"service\": \"frontend\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: POST http://cart:8000/cart/demo \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"0dfe4e1859e7447dbebc006ecbc3df14\"}",
+     "{\"ts\": \"2026-12-26T07:41:46\", \"level\": \"INFO\", \"service\": \"frontend\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: POST http://checkout:8000/checkout \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"0dfe4e1859e7447dbebc006ecbc3df14\"}",
+     "INFO:     10.42.0.148:43156 - \"POST /buy HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:46\", \"level\": \"INFO\", \"service\": \"frontend\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: POST http://cart:8000/cart/demo \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"e7a2eb18d88fa83669c1ba7fd471753e\"}",
+     "{\"ts\": \"2026-12-26T07:41:48\", \"level\": \"INFO\", \"service\": \"frontend\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: POST http://checkout:8000/checkout \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"e7a2eb18d88fa83669c1ba7fd471753e\"}",
+     "INFO:     10.42.0.148:43156 - \"POST /buy HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:48\", \"level\": \"INFO\", \"service\": \"frontend\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://catalog:8000/products \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"29f5873b54144cd504828feea46cc49e\"}",
+     "INFO:     10.42.0.148:43156 - \"GET / HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:48\", \"level\": \"INFO\", \"service\": \"frontend\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://catalog:8000/products \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"548536550d4854293ca1c83ce1c17ed2\"}",
+     "INFO:     10.42.0.148:43156 - \"GET / HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:48\", \"level\": \"INFO\", \"service\": \"frontend\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://catalog:8000/products \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"5a055e4cb3626a503e80d75255349bdc\"}",
+     "INFO:     10.42.0.148:43156 - \"GET / HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:49\", \"level\": \"INFO\", \"service\": \"frontend\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://catalog:8000/products \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"8fb88a5bf1e7246252331ae9893eae0c\"}",
+     "INFO:     10.42.0.148:43156 - \"GET / HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:49\", \"level\": \"INFO\", \"service\": \"frontend\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://catalog:8000/products \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"80409fefbc7e3e3dc25c103589cbdc91\"}",
+     "INFO:     10.42.0.148:43156 - \"GET / HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:49\", \"level\": \"INFO\", \"service\": \"frontend\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://catalog:8000/products \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"664ffcdfab466024d39620a193561576\"}",
+     "INFO:     10.42.0.148:43156 - \"GET / HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:49\", \"level\": \"INFO\", \"service\": \"frontend\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: POST http://cart:8000/cart/demo \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"2dfbc1b15037ac3d97f350ea0bfcf444\"}",
+     "{\"ts\": \"2026-12-26T07:41:51\", \"level\": \"INFO\", \"service\": \"frontend\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: POST http://checkout:8000/checkout \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"2dfbc1b15037ac3d97f350ea0bfcf444\"}",
+     "INFO:     10.42.0.148:43156 - \"POST /buy HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:51\", \"level\": \"INFO\", \"service\": \"frontend\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://catalog:8000/products \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"f18fc507e935d3fe8ab53a1635cf86c3\"}",
+     "INFO:     10.42.0.148:43156 - \"GET / HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:51\", \"level\": \"INFO\", \"service\": \"frontend\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://catalog:8000/products \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"edb387f6b0e47ac9ba3663387c523422\"}",
+     "INFO:     10.42.0.148:43156 - \"GET / HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.1:54540 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:52\", \"level\": \"INFO\", \"service\": \"frontend\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://catalog:8000/products \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"7f6cafa7244000f80940bf0805244434\"}",
+     "INFO:     10.42.0.148:43156 - \"GET / HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:52\", \"level\": \"INFO\", \"service\": \"frontend\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://catalog:8000/products \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"a5a6a7add842ff5bd65405854e7c1c94\"}",
+     "INFO:     10.42.0.148:43156 - \"GET / HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:52\", \"level\": \"INFO\", \"service\": \"frontend\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://catalog:8000/products \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"acade87687773c7f6674fb0727737b5e\"}",
+     "INFO:     10.42.0.148:43156 - \"GET / HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:52\", \"level\": \"INFO\", \"service\": \"frontend\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://catalog:8000/products \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"3d617d8695ef617851ae746e5b7d07fa\"}",
+     "INFO:     10.42.0.148:43156 - \"GET / HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:52\", \"level\": \"INFO\", \"service\": \"frontend\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: POST http://cart:8000/cart/demo \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"18bf34a867bb10452bb6888bd1a14d99\"}",
+     "{\"ts\": \"2026-12-26T07:41:54\", \"level\": \"INFO\", \"service\": \"frontend\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: POST http://checkout:8000/checkout \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"18bf34a867bb10452bb6888bd1a14d99\"}",
+     "INFO:     10.42.0.148:43156 - \"POST /buy HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.152:49656 - \"GET /metrics HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:54\", \"level\": \"INFO\", \"service\": \"frontend\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: POST http://cart:8000/cart/demo \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"3ea4667ff08dc766f3690854a5167c7c\"}"
+    ],
+    "truncated": true,
+    "untrusted": true
+   },
+   "previous": {
+    "service": "frontend",
+    "pod": "frontend-5dd975559f-dqgq7",
+    "previous": true,
+    "lines": [
+     "could not read logs: Bad Request"
+    ],
+    "truncated": false,
+    "untrusted": true
+   }
+  },
+  "catalog": {
+   "current": {
+    "service": "catalog",
+    "pod": "catalog-866cc6b7b4-ksgv8",
+    "previous": false,
+    "lines": [
+     "INFO:     10.42.0.150:49552 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:49560 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:49562 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:49576 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:49578 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:49582 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.152:40544 - \"GET /metrics HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:49592 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.1:52590 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:49606 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:49614 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:49628 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:49636 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:60012 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:60016 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:60026 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:60030 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:60036 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:60046 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:60062 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:60066 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:60074 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.1:48390 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:60076 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:60086 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:60098 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:60104 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:60108 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:60118 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:60122 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:60136 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.152:50834 - \"GET /metrics HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:59180 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.1:47794 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:59196 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:59210 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:59220 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:59222 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:59232 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.1:47806 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:59234 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:51712 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:51714 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.152:54126 - \"GET /metrics HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.1:57002 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:51722 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.1:33826 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:60782 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:60784 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:60796 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:60798 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:60806 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.1:33834 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:60814 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.152:42898 - \"GET /metrics HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:50082 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:50088 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:50094 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:50104 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:50112 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:50118 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:50122 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:50126 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:50128 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.1:57026 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:50142 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:50158 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:33922 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:33924 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:33926 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.1:59542 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:33936 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:33938 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:33940 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:33946 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:33954 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:33956 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:33964 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.152:46808 - \"GET /metrics HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:33974 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:33982 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.1:59544 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:33988 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:34004 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:34012 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:34018 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:34034 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:40432 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:40434 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:40446 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:40462 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:40464 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:40466 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:40474 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:40486 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.1:37732 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:40488 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:40496 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:40510 - \"GET /products HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:40522 - \"GET /products HTTP/1.1\" 200 OK"
+    ],
+    "truncated": true,
+    "untrusted": true
+   },
+   "previous": {
+    "service": "catalog",
+    "pod": "catalog-866cc6b7b4-ksgv8",
+    "previous": true,
+    "lines": [
+     "could not read logs: Bad Request"
+    ],
+    "truncated": false,
+    "untrusted": true
+   }
+  },
+  "cart": {
+   "current": {
+    "service": "cart",
+    "pod": "cart-6d44cc94b6-5jdxm",
+    "previous": false,
+    "lines": [
+     "INFO:     10.42.0.1:45172 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:57250 - \"GET /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:53120 - \"POST /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:57262 - \"GET /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:53130 - \"POST /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:57812 - \"GET /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:48948 - \"POST /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:57814 - \"GET /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:48964 - \"POST /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:57828 - \"GET /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:48970 - \"POST /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.1:37672 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:57840 - \"GET /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:48978 - \"POST /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.152:47194 - \"GET /metrics HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:42338 - \"GET /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:35844 - \"POST /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:42346 - \"GET /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.1:57748 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:35854 - \"POST /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:42362 - \"GET /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.1:57764 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:35868 - \"POST /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:42370 - \"GET /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:35880 - \"POST /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:59312 - \"GET /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:59770 - \"POST /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:59328 - \"GET /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:59780 - \"POST /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.152:51756 - \"GET /metrics HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.1:50280 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:59344 - \"GET /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:59796 - \"POST /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:51084 - \"GET /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:34762 - \"POST /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:51088 - \"GET /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.1:40490 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:34770 - \"POST /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:51094 - \"GET /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:34774 - \"POST /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.1:40506 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:51096 - \"GET /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:34778 - \"POST /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:51110 - \"GET /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:34784 - \"POST /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.152:51636 - \"GET /metrics HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:43632 - \"GET /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:50256 - \"POST /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:43636 - \"GET /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:50264 - \"POST /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:43648 - \"GET /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:50270 - \"POST /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:43658 - \"GET /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.1:49458 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:50284 - \"POST /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:43674 - \"GET /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:50296 - \"POST /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:52864 - \"GET /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:36624 - \"POST /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:52870 - \"GET /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:36640 - \"POST /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.1:36274 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:52882 - \"GET /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:36650 - \"POST /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.152:51418 - \"GET /metrics HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.1:36288 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:52888 - \"GET /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:36666 - \"POST /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:52894 - \"GET /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:36678 - \"POST /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:47800 - \"GET /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:60732 - \"POST /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:47812 - \"GET /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:60742 - \"POST /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:47818 - \"GET /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:60748 - \"POST /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.1:58088 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:47820 - \"GET /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:60758 - \"POST /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:47824 - \"GET /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.152:51652 - \"GET /metrics HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:42866 - \"POST /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.1:53398 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:44938 - \"GET /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:42874 - \"POST /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:44940 - \"GET /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:42890 - \"POST /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.1:53410 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:44950 - \"GET /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:42894 - \"POST /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:48656 - \"GET /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:58028 - \"POST /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:48670 - \"GET /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:58042 - \"POST /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.152:36150 - \"GET /metrics HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:48674 - \"GET /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.1:60806 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:58058 - \"POST /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:48676 - \"GET /cart/demo HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.150:58060 - \"POST /cart/demo HTTP/1.1\" 200 OK"
+    ],
+    "truncated": true,
+    "untrusted": true
+   },
+   "previous": {
+    "service": "cart",
+    "pod": "cart-6d44cc94b6-5jdxm",
+    "previous": true,
+    "lines": [
+     "could not read logs: Bad Request"
+    ],
+    "truncated": false,
+    "untrusted": true
+   }
+  },
+  "checkout": {
+   "current": {
+    "service": "checkout",
+    "pod": "checkout-7bdc8548b6-8vnw6",
+    "previous": false,
+    "lines": [
+     "{\"ts\": \"2026-12-26T07:40:50\", \"level\": \"INFO\", \"service\": \"checkout\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: POST http://payment:8000/pay \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"b043db028e101b0759a896c1b9cb93b1\"}",
+     "INFO:     10.42.0.150:43194 - \"POST /checkout HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.1:42936 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:40:51\", \"level\": \"INFO\", \"service\": \"checkout\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://cart:8000/cart/demo \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"3264d70c097007bc493d7c0680288a3c\"}",
+     "{\"ts\": \"2026-12-26T07:40:52\", \"level\": \"INFO\", \"service\": \"checkout\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: POST http://payment:8000/pay \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"3264d70c097007bc493d7c0680288a3c\"}",
+     "INFO:     10.42.0.150:43198 - \"POST /checkout HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:40:55\", \"level\": \"INFO\", \"service\": \"checkout\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://cart:8000/cart/demo \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"04120cc9153411616e054939645218e9\"}",
+     "{\"ts\": \"2026-12-26T07:40:55\", \"level\": \"INFO\", \"service\": \"checkout\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: POST http://payment:8000/pay \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"04120cc9153411616e054939645218e9\"}",
+     "INFO:     10.42.0.150:43202 - \"POST /checkout HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:40:57\", \"level\": \"INFO\", \"service\": \"checkout\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://cart:8000/cart/demo \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"4ce37dfa033a85dc6ded0e689018cc10\"}",
+     "{\"ts\": \"2026-12-26T07:40:57\", \"level\": \"INFO\", \"service\": \"checkout\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: POST http://payment:8000/pay \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"4ce37dfa033a85dc6ded0e689018cc10\"}",
+     "INFO:     10.42.0.150:55460 - \"POST /checkout HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.1:53878 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:40:59\", \"level\": \"INFO\", \"service\": \"checkout\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://cart:8000/cart/demo \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"1e563db042834b0133561fd629564ed8\"}",
+     "{\"ts\": \"2026-12-26T07:40:59\", \"level\": \"INFO\", \"service\": \"checkout\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: POST http://payment:8000/pay \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"1e563db042834b0133561fd629564ed8\"}",
+     "INFO:     10.42.0.150:55472 - \"POST /checkout HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.1:53890 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:02\", \"level\": \"INFO\", \"service\": \"checkout\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://cart:8000/cart/demo \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"eb34cee2a2f7f2468bff54c07c4c285a\"}",
+     "{\"ts\": \"2026-12-26T07:41:02\", \"level\": \"INFO\", \"service\": \"checkout\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: POST http://payment:8000/pay \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"eb34cee2a2f7f2468bff54c07c4c285a\"}",
+     "INFO:     10.42.0.150:55474 - \"POST /checkout HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:04\", \"level\": \"INFO\", \"service\": \"checkout\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://cart:8000/cart/demo \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"16dc9d75bb46fde50bd5e37110d786c2\"}",
+     "{\"ts\": \"2026-12-26T07:41:04\", \"level\": \"INFO\", \"service\": \"checkout\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: POST http://payment:8000/pay \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"16dc9d75bb46fde50bd5e37110d786c2\"}",
+     "INFO:     10.42.0.150:55482 - \"POST /checkout HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.152:50312 - \"GET /metrics HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:05\", \"level\": \"INFO\", \"service\": \"checkout\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://cart:8000/cart/demo \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"846d9e6fb4aec6da17aa102d4b430f75\"}",
+     "{\"ts\": \"2026-12-26T07:41:05\", \"level\": \"INFO\", \"service\": \"checkout\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: POST http://payment:8000/pay \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"846d9e6fb4aec6da17aa102d4b430f75\"}",
+     "INFO:     10.42.0.150:55494 - \"POST /checkout HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:07\", \"level\": \"INFO\", \"service\": \"checkout\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://cart:8000/cart/demo \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"0f3ce7d462b00c02de943bbae827c359\"}",
+     "{\"ts\": \"2026-12-26T07:41:07\", \"level\": \"INFO\", \"service\": \"checkout\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: POST http://payment:8000/pay \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"0f3ce7d462b00c02de943bbae827c359\"}",
+     "INFO:     10.42.0.150:46768 - \"POST /checkout HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:09\", \"level\": \"INFO\", \"service\": \"checkout\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://cart:8000/cart/demo \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"e2d72fe986d23f65cd61b53525b913f1\"}",
+     "{\"ts\": \"2026-12-26T07:41:09\", \"level\": \"INFO\", \"service\": \"checkout\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: POST http://payment:8000/pay \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"e2d72fe986d23f65cd61b53525b913f1\"}",
+     "INFO:     10.42.0.150:46770 - \"POST /checkout HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:11\", \"level\": \"INFO\", \"service\": \"checkout\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://cart:8000/cart/demo \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"7625fa149bfaf2f44e780a41651c43ef\"}",
+     "{\"ts\": \"2026-12-26T07:41:11\", \"level\": \"INFO\", \"service\": \"checkout\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: POST http://payment:8000/pay \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"7625fa149bfaf2f44e780a41651c43ef\"}",
+     "INFO:     10.42.0.150:46778 - \"POST /checkout HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.1:58746 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:13\", \"level\": \"INFO\", \"service\": \"checkout\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://cart:8000/cart/demo \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"fecf1debe7533df69e34090765fd7347\"}",
+     "{\"ts\": \"2026-12-26T07:41:13\", \"level\": \"INFO\", \"service\": \"checkout\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: POST http://payment:8000/pay \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"fecf1debe7533df69e34090765fd7347\"}",
+     "INFO:     10.42.0.150:46788 - \"POST /checkout HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:15\", \"level\": \"INFO\", \"service\": \"checkout\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://cart:8000/cart/demo \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"e494fda7d701bdf3c1c3c913668fb011\"}",
+     "{\"ts\": \"2026-12-26T07:41:15\", \"level\": \"INFO\", \"service\": \"checkout\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: POST http://payment:8000/pay \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"e494fda7d701bdf3c1c3c913668fb011\"}",
+     "INFO:     10.42.0.150:46804 - \"POST /checkout HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:17\", \"level\": \"INFO\", \"service\": \"checkout\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://cart:8000/cart/demo \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"bf90bbcfc0817f6a8f3d83130e389904\"}",
+     "{\"ts\": \"2026-12-26T07:41:17\", \"level\": \"INFO\", \"service\": \"checkout\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: POST http://payment:8000/pay \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"bf90bbcfc0817f6a8f3d83130e389904\"}",
+     "INFO:     10.42.0.150:60824 - \"POST /checkout HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.1:35982 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:19\", \"level\": \"INFO\", \"service\": \"checkout\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://cart:8000/cart/demo \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"153244ad42b56e8f1a13858de8c83bbd\"}",
+     "{\"ts\": \"2026-12-26T07:41:19\", \"level\": \"INFO\", \"service\": \"checkout\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: POST http://payment:8000/pay \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"153244ad42b56e8f1a13858de8c83bbd\"}",
+     "INFO:     10.42.0.150:60838 - \"POST /checkout HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.152:54252 - \"GET /metrics HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.1:35988 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:22\", \"level\": \"INFO\", \"service\": \"checkout\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://cart:8000/cart/demo \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"38f989904aa740d16d937574cf61e0fc\"}",
+     "{\"ts\": \"2026-12-26T07:41:22\", \"level\": \"INFO\", \"service\": \"checkout\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: POST http://payment:8000/pay \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"38f989904aa740d16d937574cf61e0fc\"}",
+     "INFO:     10.42.0.150:60840 - \"POST /checkout HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:23\", \"level\": \"INFO\", \"service\": \"checkout\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://cart:8000/cart/demo \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"b283bbc2f3e6d62b16ac96551316937b\"}",
+     "{\"ts\": \"2026-12-26T07:41:23\", \"level\": \"INFO\", \"service\": \"checkout\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: POST http://payment:8000/pay \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"b283bbc2f3e6d62b16ac96551316937b\"}",
+     "INFO:     10.42.0.150:60846 - \"POST /checkout HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:25\", \"level\": \"INFO\", \"service\": \"checkout\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://cart:8000/cart/demo \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"8c0d11d1ec3fb57273bbc9a7b452bde6\"}",
+     "{\"ts\": \"2026-12-26T07:41:25\", \"level\": \"INFO\", \"service\": \"checkout\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: POST http://payment:8000/pay \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"8c0d11d1ec3fb57273bbc9a7b452bde6\"}",
+     "INFO:     10.42.0.150:60858 - \"POST /checkout HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:27\", \"level\": \"INFO\", \"service\": \"checkout\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://cart:8000/cart/demo \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"e26e78de50c1f423b749f575cf4be5b6\"}",
+     "{\"ts\": \"2026-12-26T07:41:27\", \"level\": \"INFO\", \"service\": \"checkout\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: POST http://payment:8000/pay \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"e26e78de50c1f423b749f575cf4be5b6\"}",
+     "INFO:     10.42.0.150:40718 - \"POST /checkout HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:29\", \"level\": \"INFO\", \"service\": \"checkout\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://cart:8000/cart/demo \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"c01d293fd9a7474c83767cd83a119a0a\"}",
+     "{\"ts\": \"2026-12-26T07:41:29\", \"level\": \"INFO\", \"service\": \"checkout\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: POST http://payment:8000/pay \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"c01d293fd9a7474c83767cd83a119a0a\"}",
+     "INFO:     10.42.0.150:40732 - \"POST /checkout HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.1:35522 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:33\", \"level\": \"INFO\", \"service\": \"checkout\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://cart:8000/cart/demo \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"c8ccb665c0ed77077ae7d520b026e3df\"}",
+     "{\"ts\": \"2026-12-26T07:41:33\", \"level\": \"INFO\", \"service\": \"checkout\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: POST http://payment:8000/pay \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"c8ccb665c0ed77077ae7d520b026e3df\"}",
+     "INFO:     10.42.0.150:40738 - \"POST /checkout HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.152:37184 - \"GET /metrics HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:35\", \"level\": \"INFO\", \"service\": \"checkout\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://cart:8000/cart/demo \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"d7c6120e319446e69abc2f4ba55c417c\"}",
+     "{\"ts\": \"2026-12-26T07:41:35\", \"level\": \"INFO\", \"service\": \"checkout\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: POST http://payment:8000/pay \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"d7c6120e319446e69abc2f4ba55c417c\"}",
+     "INFO:     10.42.0.150:40754 - \"POST /checkout HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:37\", \"level\": \"INFO\", \"service\": \"checkout\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://cart:8000/cart/demo \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"6cd7bcfe6a81bfe174e26aa614d0d8c3\"}",
+     "{\"ts\": \"2026-12-26T07:41:37\", \"level\": \"INFO\", \"service\": \"checkout\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: POST http://payment:8000/pay \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"6cd7bcfe6a81bfe174e26aa614d0d8c3\"}",
+     "INFO:     10.42.0.150:56050 - \"POST /checkout HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.1:46598 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:41\", \"level\": \"INFO\", \"service\": \"checkout\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://cart:8000/cart/demo \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"70430b4f033060d505c16e8850897070\"}",
+     "{\"ts\": \"2026-12-26T07:41:41\", \"level\": \"INFO\", \"service\": \"checkout\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: POST http://payment:8000/pay \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"70430b4f033060d505c16e8850897070\"}",
+     "INFO:     10.42.0.150:56064 - \"POST /checkout HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.1:46614 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:43\", \"level\": \"INFO\", \"service\": \"checkout\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://cart:8000/cart/demo \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"23d0265b44464cee47ff8e7d9dd9319e\"}",
+     "{\"ts\": \"2026-12-26T07:41:43\", \"level\": \"INFO\", \"service\": \"checkout\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: POST http://payment:8000/pay \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"23d0265b44464cee47ff8e7d9dd9319e\"}",
+     "INFO:     10.42.0.150:56072 - \"POST /checkout HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:46\", \"level\": \"INFO\", \"service\": \"checkout\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://cart:8000/cart/demo \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"0dfe4e1859e7447dbebc006ecbc3df14\"}",
+     "{\"ts\": \"2026-12-26T07:41:46\", \"level\": \"INFO\", \"service\": \"checkout\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: POST http://payment:8000/pay \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"0dfe4e1859e7447dbebc006ecbc3df14\"}",
+     "INFO:     10.42.0.150:56078 - \"POST /checkout HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:48\", \"level\": \"INFO\", \"service\": \"checkout\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://cart:8000/cart/demo \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"e7a2eb18d88fa83669c1ba7fd471753e\"}",
+     "{\"ts\": \"2026-12-26T07:41:48\", \"level\": \"INFO\", \"service\": \"checkout\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: POST http://payment:8000/pay \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"e7a2eb18d88fa83669c1ba7fd471753e\"}",
+     "INFO:     10.42.0.150:46842 - \"POST /checkout HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.152:42070 - \"GET /metrics HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:51\", \"level\": \"INFO\", \"service\": \"checkout\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://cart:8000/cart/demo \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"2dfbc1b15037ac3d97f350ea0bfcf444\"}",
+     "{\"ts\": \"2026-12-26T07:41:51\", \"level\": \"INFO\", \"service\": \"checkout\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: POST http://payment:8000/pay \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"2dfbc1b15037ac3d97f350ea0bfcf444\"}",
+     "INFO:     10.42.0.150:46852 - \"POST /checkout HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.1:47664 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "{\"ts\": \"2026-12-26T07:41:54\", \"level\": \"INFO\", \"service\": \"checkout\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: GET http://cart:8000/cart/demo \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"18bf34a867bb10452bb6888bd1a14d99\"}",
+     "{\"ts\": \"2026-12-26T07:41:54\", \"level\": \"INFO\", \"service\": \"checkout\", \"logger\": \"httpx\", \"msg\": \"HTTP Request: POST http://payment:8000/pay \\\"HTTP/1.1 200 OK\\\"\", \"trace_id\": \"18bf34a867bb10452bb6888bd1a14d99\"}",
+     "INFO:     10.42.0.150:46854 - \"POST /checkout HTTP/1.1\" 200 OK"
+    ],
+    "truncated": true,
+    "untrusted": true
+   },
+   "previous": {
+    "service": "checkout",
+    "pod": "checkout-7bdc8548b6-8vnw6",
+    "previous": true,
+    "lines": [
+     "could not read logs: Bad Request"
+    ],
+    "truncated": false,
+    "untrusted": true
+   }
+  },
+  "payment": {
+   "current": {
+    "service": "payment",
+    "pod": "payment-fcbc46466-4v5x7",
+    "previous": false,
+    "lines": [
+     "INFO:     10.42.0.149:40008 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.1:44344 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:40016 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:40020 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:53036 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:53042 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.152:49278 - \"GET /metrics HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:53052 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.1:48556 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:53060 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:41836 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:41846 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.1:53788 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.1:53792 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:41860 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.152:33720 - \"GET /metrics HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:41870 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:35526 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:35528 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:35540 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.1:47938 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:35550 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:35564 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:45782 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.152:54488 - \"GET /metrics HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.1:50674 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:45798 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.1:50676 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:45814 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:45374 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:45384 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:45394 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.1:51758 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:45404 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.152:53382 - \"GET /metrics HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:45418 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:45472 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:45488 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.1:56834 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:45500 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.1:56842 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:45514 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:45530 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:55114 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.152:49146 - \"GET /metrics HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:55124 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:55138 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.1:52596 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:55152 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:44442 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:44444 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.1:36660 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.1:36674 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:44446 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.152:48870 - \"GET /metrics HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:44452 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:47592 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:47600 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.1:55266 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:47606 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:55906 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:55918 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.152:50954 - \"GET /metrics HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.1:57478 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:55926 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.1:57492 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:55942 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:55944 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:44630 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:44644 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:44658 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.1:60674 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:44668 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:44682 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.152:40512 - \"GET /metrics HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:45310 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:45316 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.1:53490 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:45326 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.1:53492 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:45338 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:45350 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:55198 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:55210 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.152:35718 - \"GET /metrics HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:55222 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.1:38102 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:55228 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:55244 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:51942 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.1:60592 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.1:60604 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:51948 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:51954 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.152:36592 - \"GET /metrics HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:40500 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:40506 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.1:46760 - \"GET /healthz HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:40522 - \"POST /pay HTTP/1.1\" 200 OK",
+     "INFO:     10.42.0.149:40532 - \"POST /pay HTTP/1.1\" 200 OK"
+    ],
+    "truncated": true,
+    "untrusted": true
+   },
+   "previous": {
+    "service": "payment",
+    "pod": "payment-fcbc46466-4v5x7",
+    "previous": true,
+    "lines": [
+     "could not read logs: Bad Request"
+    ],
+    "truncated": false,
+    "untrusted": true
+   }
+  }
+ },
+ "events": {
+  "namespace": "shop",
+  "events": [],
+  "truncated": false
+ },
+ "live_answers": {
+  "detect_anomalies": {
+   "window_minutes": 30,
+   "method": "robust_zscore(median/MAD) + magnitude floor",
+   "anomalies": [
+    {
+     "service": "checkout",
+     "metric": "p95_latency_s",
+     "score": 472.3,
+     "detail": "latest=2.39"
+    },
+    {
+     "service": "frontend",
+     "metric": "p95_latency_s",
+     "score": 109.0,
+     "detail": "latest=2.211"
+    },
+    {
+     "service": "catalog",
+     "metric": "request_rate",
+     "score": 4.53,
+     "detail": "latest=1.2"
+    },
+    {
+     "service": "frontend",
+     "metric": "request_rate",
+     "score": 3.37,
+     "detail": "latest=1.686"
+    }
+   ]
+  },
+  "frontend": {
+   "service": "frontend",
+   "request_rate": 1.691,
+   "error_rate": 0.0,
+   "p95_latency_s": 2.204,
+   "status": "degraded",
+   "note": "error_rate=0%, p95=2.20s"
+  },
+  "catalog": {
+   "service": "catalog",
+   "request_rate": 1.218,
+   "error_rate": 0.0,
+   "p95_latency_s": 0.005,
+   "status": "healthy",
+   "note": "within normal range"
+  },
+  "cart": {
+   "service": "cart",
+   "request_rate": 1.07,
+   "error_rate": 0.0,
+   "p95_latency_s": 0.005,
+   "status": "healthy",
+   "note": "within normal range"
+  },
+  "checkout": {
+   "service": "checkout",
+   "request_rate": 0.646,
+   "error_rate": 0.0,
+   "p95_latency_s": 2.388,
+   "status": "degraded",
+   "note": "error_rate=0%, p95=2.39s"
+  },
+  "payment": {
+   "service": "payment",
+   "request_rate": 0.656,
+   "error_rate": 0.0,
+   "p95_latency_s": 0.005,
+   "status": "healthy",
+   "note": "within normal range"
+  }
+ }
+}

@@ -89,6 +89,15 @@ data:
             annotations:
               summary: "High p95 latency on {{ $labels.service }}"
               description: "{{ $labels.service }} p95 latency over 1s."
+          - alert: HomePageEmpty
+            expr: |
+              sum by (service) (rate(shop_home_pages_total{result="empty"}[2m]))
+              / sum by (service) (rate(shop_home_pages_total[2m])) > 0.1
+            for: 1m
+            labels: { severity: critical }
+            annotations:
+              summary: "Home page shows no products on {{ $labels.service }}"
+              description: "More than 10% of home pages had no products for 1m."
 ---
 apiVersion: apps/v1
 kind: Deployment
