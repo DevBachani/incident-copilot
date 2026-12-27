@@ -102,7 +102,7 @@ def test_failed_run_is_kept_and_scored_as_wrong(
         alert_input=dict,
     )
     memory = SimpleNamespace(reset=lambda: None, assert_unchanged=lambda: None)
-    run = run_eval._one_run(store, None, memory)  # type: ignore[arg-type]
+    run = run_eval._one_run(store, None, memory, use_traces=False)  # type: ignore[arg-type]
     assert run["failed"] and not run["service_top1"] and "no answer" in run["error"]
     totals = run_eval.aggregate({"payment-errors-01": [run]})
     assert totals["runs"] == 1 and totals["failed_runs"] == 1
