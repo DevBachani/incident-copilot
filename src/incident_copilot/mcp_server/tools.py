@@ -77,7 +77,12 @@ def recent_traffic(service: str, window: str = "1m") -> RecentTraffic:
     )
     # A service that never failed has no 5xx series, so "absent" is 0 only if there was traffic.
     error_rate = (errors or 0.0) / total if total else None
-    return RecentTraffic(requests=total, error_rate=error_rate, p95_latency_s=p95)
+    pages = f'shop_home_pages_total{{service="{service}"}}'
+    empty = f'shop_home_pages_total{{service="{service}",result="empty"}}'
+    share = pc.scalar(f"sum(increase({empty}[{window}])) / sum(increase({pages}[{window}]))")
+    return RecentTraffic(
+        requests=total, error_rate=error_rate, p95_latency_s=p95, empty_home_share=share
+    )
 
 
 def query_metrics(promql: str, window_minutes: int = 15) -> MetricSummary:

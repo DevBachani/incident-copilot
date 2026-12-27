@@ -23,6 +23,7 @@ class RecentTraffic(BaseModel):
     requests: float | None
     error_rate: float | None
     p95_latency_s: float | None
+    empty_home_share: float | None = None  # only the frontend serves home pages
 
 
 class SeriesSummary(BaseModel):

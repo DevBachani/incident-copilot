@@ -41,6 +41,8 @@ def _metrics(monkeypatch: pytest.MonkeyPatch, by_service: dict[str, RecentTraffi
         ("High error rate on payment", ERR),
         ("HighLatencyP95:checkout", LAT),
         ("elevated latency", LAT),
+        ("HomePageEmpty:frontend", (executor.EMPTY_HOME,)),
+        ("Home page shows no products on frontend", (executor.EMPTY_HOME,)),
         ("anomaly detected", ERR + LAT),  # unclear: check both
     ],
 )
@@ -73,6 +75,19 @@ def test_one_service(
     ok, detail = executor.verify_recovery("payment", "payment", signals, wait_s=0)
     assert ok is verified
     assert reason in detail
+
+
+@pytest.mark.parametrize(
+    ("share", "repaired", "verified"),
+    [(0.0, GOOD, True), (1.0, GOOD, False), (None, GOOD, False), (0.0, NO_DATA, False)],
+)
+def test_empty_home_pages_are_checked_on_the_frontend(
+    monkeypatch: pytest.MonkeyPatch, share: float | None, repaired: RecentTraffic, verified: bool
+) -> None:
+    frontend = GOOD.model_copy(update={"empty_home_share": share})
+    _metrics(monkeypatch, {"frontend": frontend, "catalog": repaired})
+    signals = executor.signals_for_alert("HomePageEmpty:frontend")
+    assert executor.verify_recovery("frontend", "catalog", signals, wait_s=0)[0] is verified
 
 
 @pytest.mark.parametrize(
@@ -112,7 +127,9 @@ def test_recent_traffic_ignores_probes_and_reports_missing_data(
 
     monkeypatch.setattr(tools, "PrometheusClient", EmptyPrometheus)
     assert tools.recent_traffic("payment") == NO_DATA
-    assert all("/healthz|/metrics|/admin.*" in q for q in queries)
+    requests = [q for q in queries if "shop_http" in q]
+    assert requests
+    assert all("/healthz|/metrics|/admin.*" in q for q in requests)
 
 
 # --- what happens to the incident ---

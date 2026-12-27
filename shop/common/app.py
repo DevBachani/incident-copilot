@@ -42,6 +42,7 @@ def create_app(service_name: str) -> FastAPI:
     # Per-app registry: each service process exposes only its own metrics,
     # and importing several services in one process can't collide.
     registry = CollectorRegistry()
+    app.state.registry = registry  # so a service can add its own metrics
     requests_total = Counter(
         "shop_http_requests_total",
         "HTTP requests",

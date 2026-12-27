@@ -16,10 +16,11 @@ from ..mcp_server.tools import recent_traffic
 
 _NS = get_settings().shop_namespace
 
-ERROR_RATE, LATENCY = "error_rate", "latency"
+ERROR_RATE, LATENCY, EMPTY_HOME = "error_rate", "latency", "empty_home_pages"
 # A repair counts as verified only below these limits, with at least this much real traffic.
 MAX_ERROR_RATE = 0.05
 MAX_P95_LATENCY_S = 1.0  # same limit as the HighLatencyP95 alert
+MAX_EMPTY_HOME = 0.05
 MIN_REQUESTS = 20
 _VERIFY_WINDOW = "1m"
 
@@ -57,6 +58,8 @@ def signals_for_alert(*alert_texts: str | None) -> tuple[str, ...]:
     """Which signal(s) triggered the alert, from its name/symptom. Unclear -> check both."""
     text = " ".join(t or "" for t in alert_texts).lower()
     signals = []
+    if "homepageempty" in text or "no products" in text:
+        signals.append(EMPTY_HOME)
     if "error" in text:
         signals.append(ERROR_RATE)
     if "latency" in text or "slow" in text:
@@ -66,6 +69,8 @@ def signals_for_alert(*alert_texts: str | None) -> tuple[str, ...]:
 
 def _check(service: str, signal: str) -> tuple[bool, str]:
     """One service, one signal. True only when there is enough data AND it is within limits."""
+    if signal == EMPTY_HOME and service != "frontend":
+        signal = ERROR_RATE  # only the frontend serves home pages; the repaired service must be up
     try:
         traffic = recent_traffic(service, window=_VERIFY_WINDOW)
     except Exception as exc:  # noqa: BLE001 - an unreadable metric is missing data
@@ -80,8 +85,11 @@ def _check(service: str, signal: str) -> tuple[bool, str]:
             f"{service} {signal}: not verified, only {traffic.requests:.0f} requests "
             f"(need {MIN_REQUESTS})"
         )
-    value = traffic.error_rate if signal == ERROR_RATE else traffic.p95_latency_s
-    limit = MAX_ERROR_RATE if signal == ERROR_RATE else MAX_P95_LATENCY_S
+    value, limit = {
+        ERROR_RATE: (traffic.error_rate, MAX_ERROR_RATE),
+        LATENCY: (traffic.p95_latency_s, MAX_P95_LATENCY_S),
+        EMPTY_HOME: (traffic.empty_home_share, MAX_EMPTY_HOME),
+    }[signal]
     if value is None:
         return False, f"{service} {signal}: not verified, no data"
     ok = value < limit
